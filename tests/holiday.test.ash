@@ -80,6 +80,8 @@ void main() {
 		// He holds them in front of himself, which is what later siblings do.
 		check(done.index_of('class="hhfig"') < done.index_of('class="hhbell'),
 			"and the bells come after him, so they paint over him rather than behind");
+		// Covers every figure on the page, not just the ringer: both pictures are
+		// named off KoL's own image host, which is where the wiki says they live.
 		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
 		check(occurrences(done, "hellsbell1.png") == 3,
 			"his bells are the altar's own art: bell 1 on the altar, and his two");
@@ -107,7 +109,6 @@ void main() {
 			"a dancer, who says in the markup which tune he belongs to");
 		check(done.contains_text('src="/images/otherimages/town/shoppeng.gif"'),
 			"drawn from KoL's own image host, not hotlinked off the wiki");
-		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing points at the wiki");
 		// His ink runs to y=98 of 100 against the ringer's y=93, so less of his
 		// box is blank below the feet. Swap these and one of them floats.
 		check(done.contains_text("#hhringer .hhfig { bottom: -24px; }")

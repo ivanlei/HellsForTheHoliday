@@ -131,6 +131,49 @@ with the wrapper sliding the finished result around, a frame costs nothing.
 The general rule, since both figures carry that chain: **never animate an
 element that has `filter` on it.** Put a wrapper around it and animate that.
 
+## Tammy, and dancers in the plural
+
+Tammy stands on the **right** of the altar and dances to **every** song. She is
+declared the same way the penguin is, with a `data-tune` &mdash; hers is `*`,
+meaning every tune. So a figure for one song and a figure for all songs are the
+same kind of statement, and `dancing` is a list rather than a single element:
+the Uncle P Remix has both of them out at once, and they lean opposite ways
+because the hop alternates by the dancer's index as well as the note.
+
+**She does not fit the others' box.** Her gif is 100&times;100 where theirs are
+60&times;100, so sharing their 204&times;340 would stretch her. She gets her own
+square, drawn at 280 and anchored to the right edge of her box.
+
+That size is what makes her readable: **43% of her picture is white margin**
+(her ink runs x=26..82 of 100), so a picture scaled to fit the margin would
+leave a figure half the height of the penguin. Drawn at 280 she reaches back
+over the altar's right edge by 88px &mdash; all of it transparent once `#hhcut`
+has run, but **a transparent pixel still catches a click**, and KoL's seventh
+bell is under it. Hence `pointer-events: none` on every figure. It is
+decoration; it should never have been able to eat a click.
+
+### The two edges are not alike
+
+A figure pushed off the **left** edge sits at a negative coordinate and no
+browser scrolls there. One pushed off the **right** gives the frame a
+horizontal scrollbar. Tammy is the first thing on the right, so arithmetic that
+was slack while the page was one-sided is now binding, and the zoom steps need a
+fourth: `0.28 &times; 212px` of offset wants a 60px margin, which a page under
+619px wide has not got. With the 0.2 step every width down to 586 clears. Below
+that nothing helps &mdash; KoL's own altar is 500px wide and the margins have
+run out.
+
+### Measuring any of this in a preview pane
+
+**The pane does not run CSS transitions**, and a transitioned property reads at
+its *start* value for ever &mdash; so every measurement of a figure's resting
+position came back 20px out, showing the entrance offset rather than where it
+settles. Overriding `transform` with `!important` does not help: the transition
+is still notionally running and reports its frozen value. Kill the `transition`
+itself and the computed value jumps to the target. Viewport emulation also
+silently reverts, so **check the width a measurement reports** against the one
+you asked for before believing the numbers under it.
+
 ## The shower
 
 When a song reaches its end, twenty pieces of the choir's own loot &mdash; the

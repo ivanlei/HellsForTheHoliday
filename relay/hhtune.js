@@ -458,16 +458,20 @@
 		// HB.tuning can reach, so a retuned choir moves his part on its own.
 		// A dancer plays nothing. There is nothing to work out, so the fact of
 		// who dances to what is just stated.
+		// A LIST, not one dancer: Tammy dances to every tune and the penguin to
+		// his own, so the Uncle P Remix has both of them out at once.
 		var dancers = root.querySelectorAll('.hhdancer');
-		var dancing = null, hops = 0;
+		var dancing = [], hops = 0;
 
 		function danceStart(tune) {
-			dancing = null;
+			dancing = [];
 			hops = 0;
 			for (var i = 0; i < dancers.length; i++) {
-				if (dancers[i].getAttribute('data-tune') === tune.key) dancing = dancers[i];
+				var mine = dancers[i].getAttribute('data-tune');
+				// '*' is every tune. One key is that tune alone.
+				if (mine === '*' || mine === tune.key) dancing.push(dancers[i]);
 			}
-			if (dancing) dancing.classList.add('hhhere');
+			for (var j = 0; j < dancing.length; j++) dancing[j].classList.add('hhhere');
 		}
 
 		// The two keyframes are one hop mirrored, so alternating them leans him
@@ -482,13 +486,17 @@
 		// that whole chain every frame, which repainted enough of the altar to
 		// make it flicker. Moving the finished picture costs nothing.
 		function hop() {
-			if (!dancing) return;
-			var el = dancing.querySelector('.hhhopper');
-			if (!el) return;
-			el.classList.remove('hhhopa');
-			el.classList.remove('hhhopb');
-			void el.offsetWidth;
-			el.classList.add((hops++ % 2) ? 'hhhopb' : 'hhhopa');
+			for (var i = 0; i < dancing.length; i++) {
+				var el = dancing[i].querySelector('.hhhopper');
+				if (!el) continue;
+				el.classList.remove('hhhopa');
+				el.classList.remove('hhhopb');
+				void el.offsetWidth;
+				// + i, so two dancers out together lean opposite ways rather
+				// than moving as one.
+				el.classList.add(((hops + i) % 2) ? 'hhhopb' : 'hhhopa');
+			}
+			hops++;
 		}
 
 		// The shower, when a song reaches its end. Every drop is made at once,
@@ -549,11 +557,12 @@
 		}
 
 		function danceEnd() {
-			if (!dancing) return;
-			var el = dancing.querySelector('.hhhopper');
-			if (el) { el.classList.remove('hhhopa'); el.classList.remove('hhhopb'); }
-			dancing.classList.remove('hhhere');
-			dancing = null;
+			for (var i = 0; i < dancing.length; i++) {
+				var el = dancing[i].querySelector('.hhhopper');
+				if (el) { el.classList.remove('hhhopa'); el.classList.remove('hhhopb'); }
+				dancing[i].classList.remove('hhhere');
+			}
+			dancing = [];
 		}
 
 		// KoL's choir strikes its own chord every second and a half, from page

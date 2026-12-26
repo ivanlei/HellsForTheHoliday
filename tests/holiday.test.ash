@@ -97,6 +97,13 @@ void main() {
 		// blanks. He is only ever beside the altar, never over it.
 		check(!done.contains_text("#hhringer { left: -90px"),
 			"he is never slid over the altar to save room: he would blank it out");
+		// The same fact from the other side: his white has to fall away, because
+		// the gif carries no alpha channel to do it for him.
+		check(done.contains_text("mix-blend-mode: multiply;"),
+			"his picture's opaque white is blended away rather than drawn as a box");
+		check(done.index_of("mix-blend-mode") > done.index_of("#hhringer { position: absolute")
+				&& done.index_of("mix-blend-mode") < done.index_of("#hhringer.hhhere"),
+			"on the ringer itself, not the image: opacity makes this a stacking context");
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");

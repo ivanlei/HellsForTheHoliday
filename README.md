@@ -111,6 +111,20 @@ the contrast puts the edges back. More contrast than that thickens his eyebrows
 into blobs. There is no better source to use instead &mdash; a KoL custom avatar
 is 60&times;100 and that is all of it.
 
+**His picture has no transparency**, and that is the one thing to know before
+touching how he is drawn. KoL's own art here is PNG with an alpha channel, so
+the altar and the bells sit on whatever is behind them; the custom avatar is a
+GIF with none at all &mdash; 4582 of its 6000 pixels are opaque white &mdash; so
+drawn plainly he is a white rectangle with a drawing on it. That is invisible on
+a white page and a glaring box on any other, which is exactly how it was first
+reported. `mix-blend-mode: multiply` drops the white and leaves the ink. It sits
+on `#hhringer` and not on the `img` because the opacity and transform that fade
+him in make that element a stacking context, so a blend mode on the child would
+have nothing but its own box to blend against.
+
+That one is worth checking in WebKit rather than in a Chromium preview, which
+draws the white-on-white case identically either way and so shows nothing.
+
 He wants 212px to the left of the altar's 500, which a page narrower than about
 924 has not got, so below that he is zoomed down in steps rather than cut off by
 the margin, and below 540 KoL's own zoom on `#hb` shrinks him again along with

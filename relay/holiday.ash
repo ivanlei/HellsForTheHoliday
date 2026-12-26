@@ -85,8 +85,23 @@ string hhStyle() {
 		// the bottom so he stands on the altar's base rather than floating; and
 		// his hands land 109px up, which is where the bells hang from. Change
 		// the height and the rest of these follow from those fractions.
+		// multiply, BECAUSE HIS PICTURE HAS NO TRANSPARENCY. KoL's own art here
+		// is PNG with an alpha channel, so the altar and the bells sit on
+		// whatever is behind them; the custom avatar is a GIF with no
+		// transparency at all -- 4582 of its 6000 pixels are opaque white -- so
+		// drawn plainly it is a white rectangle with a drawing on it. That is
+		// invisible on a white page and a glaring box on any other, which is
+		// exactly how it was reported. Under multiply the white falls away and
+		// only the ink is left.
+		//
+		// It has to sit HERE and not on the img: the opacity and transform below
+		// make this element a stacking context, so a blend mode on a child would
+		// have nothing but this box to blend against. On the element itself the
+		// whole group blends with the page. Checked in WebKit, not in Chromium,
+		// which draws this page's white-on-white case identically either way.
 		+ '#hhringer { position: absolute; left: -212px; bottom: 0; width: 204px;'
 		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
+		+ ' mix-blend-mode: multiply;'
 		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
 		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
 		// Drawn 3.4 times its own size, the gif's sixteen levels of grey show up

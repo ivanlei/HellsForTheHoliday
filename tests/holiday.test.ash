@@ -45,6 +45,11 @@ void main() {
 		string done = page.hhDecorate();
 		check(done.length() > page.length(), "the page grew");
 		check(done.contains_text("Merry Crimbo Ya Dirty Adventurer!"), "the greeting is in");
+		check(!done.contains_text('id="hbsave"'), "KoL's Lock in button is gone");
+		check(done.contains_text('id="hbvalue"'),
+			"but the hidden input it shared a form with stays: KoL writes to it unguarded");
+		check(done.contains_text("Silence the Bells"), "and Silence the Bells is left alone");
+		check(occurrences(done, 'class="hbbell"') == 7, "all seven bells are still buttons");
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
@@ -75,8 +80,6 @@ void main() {
 
 		// WHERE THE ROW GOES. Below KoL's own three buttons, and above nothing
 		// else, since this page adds nothing else.
-		check(done.index_of("Lock in") < done.index_of("hhtune"),
-			"the row comes below the Lock in button");
 		check(done.index_of("Silence the Bells") < done.index_of("hhtune"),
 			"and below Silence the Bells");
 		check(done.index_of('id="hb"') < done.index_of("hhtune"),
@@ -113,6 +116,8 @@ void main() {
 			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");
 			check(done.contains_text("Merry Crimbo Ya Dirty Adventurer!"),
 				"but the greeting stays: it does not depend on the buttons");
+			check(!done.contains_text('id="hbsave"'),
+				"and Lock in stays gone, for the same reason");
 		}
 
 		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight

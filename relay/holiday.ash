@@ -111,7 +111,24 @@ string hhBlock() {
 	return out.to_string();
 }
 
-// The greeting goes in, and the buttons go below KoL's own: after the centred
+// KoL's own "Lock in ..." button comes off the page. A tune lowers the bells
+// while it plays, which moves the value that button would submit, and it sits
+// directly above the buttons you are about to press.
+//
+// Only the button goes. The hidden input it shares a form with stays, because
+// KoL's render() writes to hbvalue every time a bell moves without checking
+// that it is there -- where it does check for the button, so taking that one
+// away breaks nothing. "Silence the Bells" is its own form and is left alone.
+string hhDropLockIn(string page) {
+	string open = '<button type="submit" class="button" id="hbsave">';
+	int at = page.index_of(open);
+	if (at < 0) return page;
+	int end = page.index_of("</button>", at);
+	if (end < 0) return page;
+	return page.substring(0, at) + page.substring(end + 9, page.length());
+}
+
+// The greeting goes in, the Lock in button comes out, and the buttons go below KoL's own: after the centred
 // section that ends with the sound link. A page with no bells on it is handed
 // back untouched, since there is nothing on it to ring or to greet.
 //
@@ -121,6 +138,7 @@ string hhBlock() {
 string hhDecorate(string page) {
 	if (!page.contains_text('id="hbvalue"')) return page;
 	page = page.replace_string(HH_KOL_LINE, HH_GREETING).to_string();
+	page = page.hhDropLockIn();
 	string block = hhBlock();
 	if (block == "") return page;
 	int sound = page.index_of('id="hbsound"');

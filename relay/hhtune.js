@@ -96,6 +96,7 @@
 		if (!root || !box || !window.HB || !HB.tuning || !HB.twiddles) return;
 		var bells = root.querySelectorAll('.hbbell');
 		var field = document.getElementById('hbvalue');
+		var stuck = root.getAttribute('data-stuck') === '1';
 		var map = bellsFor(HB.tuning.notes);
 		if (!map) return;
 
@@ -196,6 +197,37 @@
 			}, SWING);
 		}
 
+		// KoL's choir strikes its own chord every second and a half, from page
+		// load, and every raised bell swings with it whether or not there is any
+		// sound. Under a melody that is noise, so the bells come down first.
+		//
+		// They come down through KoL's own click handler, which strikes a bell
+		// only as it rises: going down is silent. A stuck bell -- the ordinary
+		// case in a run -- only shudders when clicked, so there the choir is left
+		// alone rather than rattled at, and the chord plays under the tune.
+		var hushed = [];
+		function hush() {
+			hushed = [];
+			if (stuck) return;
+			for (var i = 0; i < bells.length; i++) {
+				if (raised(i)) { hushed.push(i); bells[i].click(); }
+			}
+		}
+		function hushEnd() {
+			// Every borrowed class comes off before the bells go back up, so what
+			// is raised at the end is what KoL's own value says rather than
+			// whatever a swing timer was still holding.
+			for (var i = 0; i < bells.length; i++) {
+				clearTimeout(off[i]);
+				bells[i].classList.remove('hhswing');
+				if (!raised(i)) { bells[i].classList.remove('up'); bells[i].classList.remove('ring'); }
+			}
+			for (var k = 0; k < hushed.length; k++) {
+				if (!raised(hushed[k])) bells[hushed[k]].click();
+			}
+			hushed = [];
+		}
+
 		function busy(yes) {
 			playing = yes;
 			for (var i = 0; i < btns.length; i++) btns[i].disabled = yes;
@@ -205,6 +237,7 @@
 			open();
 			if (!ctx || playing) return;
 			master.gain.value = muted() ? 0 : 1;
+			hush();
 			var keep = setting('notes') === 'full' ? 1 : SHORT;
 			var c = HB.apply(HB.configure({up: []}), twiddles());
 			var beat = 60 / tune.bpm, t0 = ctx.currentTime + LEAD, at = 0;
@@ -219,7 +252,10 @@
 				}
 			}
 			busy(true);
-			setTimeout(function () { busy(false); }, 1000 * (LEAD + at * beat) + TAIL);
+			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
+			// the tune ends, and hushEnd takes the swing classes off.
+			setTimeout(function () { hushEnd(); busy(false); },
+				1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}
 
 		// KoL writes the hash into every form on the page; hhtune_do.ash wants it

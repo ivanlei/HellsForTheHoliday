@@ -129,6 +129,41 @@ void main() {
 		// longer than that is still in the air when the next note lands.
 		check(done.contains_text("transform-origin: 50% 100%;"),
 			"pivoting at the feet, which is where a hop pivots");
+
+		// The shower of loot at the end of a song.
+		check(done.contains_text('<div id="hhshower" aria-hidden="true">'),
+			"a shower, which the screen reader is spared");
+		check(occurrences(done, 'class="hhseed"') == 8, "eight pieces of loot");
+		// One variable, not two: $strings[...] is a map KEYED by the string, so
+		// a second name here binds to the map's value and every check reads
+		// "true is named off ...". It failed loudly; a quieter one would not.
+		foreach name in $strings[hellpick, hellgem1, hellgem2, hellgem3,
+				hellgem4, hellgem5, hellgem6, hellscepter] {
+			check(done.contains_text('src="/images/itemimages/' + name + '.gif"'),
+				name + " is named off KoL's own image host");
+		}
+		// They are declared in the markup, not built in hhtune.js, so that the
+		// browser has fetched them before the first song ends: a display: none
+		// image is still fetched, which makes declaring them the preload.
+		check(done.contains_text("#hhshower .hhseed { display: none; }"),
+			"and none of them is seen until one falls");
+		// Fixed to the viewport, since it falls the height of the page, and
+		// deaf to the mouse so a drop crossing the Leave link cannot eat it.
+		check(done.contains_text("#hhshower { position: fixed;")
+				&& done.contains_text("pointer-events: none;")
+				&& done.contains_text("overflow: hidden;"),
+			"it covers the page without catching a click or growing it");
+		// Same separation the penguin needed, and for the same reason: twenty
+		// filtered elements re-filtering every frame is what makes a page
+		// flicker. No blur here, unlike the figures: theirs hides an upscale.
+		check(done.contains_text("#hhshower .hhloot { display: block;"
+				+ " filter: contrast(2.2) url(#hhcut); }"),
+			"the filter is on the picture");
+		check(done.contains_text("#hhshower .hhdrop { position: absolute;")
+				&& done.contains_text("animation-name: hhfall;"),
+			"and the falling is on the wrapper around it");
+		check(!done.contains_text(".hhloot { position: absolute"),
+			"so nothing both falls and is filtered");
 		check(done.contains_text("filter: blur(0.9px) contrast(2.2) url(#hhcut);"),
 			"and drawn over three times its size, the gif's grain is smoothed out");
 		// His picture is an opaque white rectangle, so anything he covers he

@@ -193,6 +193,30 @@ string hhStyle() {
 		+ ' width: 204px; height: 340px; transform-origin: 50% 100%; }'
 		+ '#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }'
 		+ '#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }'
+		// The shower that falls when a song finishes. Fixed to the viewport
+		// rather than to the altar, because it falls the height of the page.
+		// pointer-events: none so a drop crossing the Leave link cannot eat the
+		// click, and overflow: hidden so one drifting sideways cannot widen the
+		// page and give the frame a scrollbar.
+		+ '#hhshower { position: fixed; left: 0; top: 0; width: 100%;'
+		+ ' height: 100%; overflow: hidden; pointer-events: none; z-index: 9000; }'
+		// The seeds are never seen. They sit in the markup so that the page
+		// names its own pictures (the same reason the dancer does) and so that
+		// the browser has them before the first song ends -- a display: none
+		// image is still fetched, so declaring them IS the preload.
+		+ '#hhshower .hhseed { display: none; }'
+		+ '#hhshower .hhdrop { position: absolute; top: -48px;'
+		+ ' animation-name: hhfall; animation-timing-function: linear;'
+		+ ' animation-fill-mode: forwards; }'
+		// THE FALL IS ON THE WRAPPER AND THE FILTER ON THE PICTURE, for exactly
+		// the reason the penguin hops a wrapper: a filter re-run every frame,
+		// here on twenty of them at once, is what makes the rest of the page
+		// flicker. No blur in this chain, unlike the figures': theirs exists to
+		// hide a 3.4x upscale, and these are drawn near their own size.
+		+ '#hhshower .hhloot { display: block; filter: contrast(2.2) url(#hhcut); }'
+		+ '@keyframes hhfall { from { transform: translate(0, 0) rotate(0deg); }'
+		+ ' to { transform: translate(var(--hhdrift, 0px), calc(100vh + 96px))'
+		+ ' rotate(var(--hhspin, 360deg)); } }'
 		+ '</style>';
 }
 
@@ -278,6 +302,32 @@ string hhRinger(string page) {
 	if (at < 0) return page;
 	at = at + 1;
 	string bell = '<img src="/images/otherimages/hellsbell1.png" alt="" />';
+// The loot that falls when a song ends. These are the Hell's Bell Choir's own
+// rewards, so they are the right things to rain on it.
+//
+// ALL EIGHT ARE GREYSCALE LINE ART -- every pixel measured R=G=B, around 560 of
+// each 900 being opaque white and none transparent -- which is the only reason
+// #hhcut serves them unchanged. That filter flattens colour to black on its way
+// to turning brightness into alpha, so a coloured item would come out a black
+// silhouette. Anything added here wants checking for that first.
+//
+// They are declared rather than built in hhtune.js for the same reason the
+// dancer is: the page owns its own pictures, and the ASH tests can see them.
+string hhShower() {
+	string[int] loot = {
+		0: "hellpick", 1: "hellgem1", 2: "hellgem2", 3: "hellgem3",
+		4: "hellgem4", 5: "hellgem5", 6: "hellgem6", 7: "hellscepter"
+	};
+	buffer out;
+	out.append('<div id="hhshower" aria-hidden="true">');
+	foreach i, name in loot {
+		out.append('<img class="hhseed" alt="" src="/images/itemimages/'
+			+ name + '.gif" />');
+	}
+	out.append('</div>');
+	return out.to_string();
+}
+
 	// THE WHITE HAS TO COME OUT OF THE PICTURE, not be hidden against what is
 	// behind it. His gif carries no alpha channel at all -- 4582 of its 6000
 	// pixels are opaque white -- where KoL's own PNGs here do, which is why the
@@ -328,6 +378,7 @@ string hhRinger(string page) {
 		+ ' src="/images/otherimages/town/shoppeng.gif" />'
 		+ '</span>'
 		+ '</div>'
+		+ hhShower()
 		+ page.substring(at, page.length());
 }
 

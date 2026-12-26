@@ -182,6 +182,7 @@
 	var HOLD = 0.4;
 	var SWING = 820;	// ms, a shade longer than KoL's ring animation
 	var TAIL = 400;		// ms after the last note before the buttons come back
+	var DROPS = 20;		// pieces of loot in one shower
 
 	// The bell the key sits on: the one with do to sol all above it. KoL's
 	// tuning admits exactly one, which is why the tunes are in A flat.
@@ -490,6 +491,63 @@
 			el.classList.add((hops++ % 2) ? 'hhhopb' : 'hhhopa');
 		}
 
+		// The shower, when a song reaches its end. Every drop is made at once,
+		// each with its own animation-delay, so there are no timers to lose
+		// track of: one element per drop and ONE timeout to sweep them. Timing
+		// them out rather than listening for animationend is deliberate -- a
+		// page the browser is not painting runs no animations, so animationend
+		// may simply never arrive and the drops would pile up for ever.
+		var shower = root.querySelector('#hhshower');
+		var seeds = [], showerTimer = null;
+		if (shower) {
+			[].forEach.call(shower.querySelectorAll('.hhseed'), function (im) {
+				seeds.push(im.getAttribute('src'));
+			});
+		}
+
+		function between(a, b) { return a + Math.random() * (b - a); }
+
+		function showerClear() {
+			if (showerTimer) { clearTimeout(showerTimer); showerTimer = null; }
+			if (!shower) return;
+			var drops = shower.querySelectorAll('.hhdrop');
+			for (var i = 0; i < drops.length; i++) {
+				drops[i].parentNode.removeChild(drops[i]);
+			}
+		}
+
+		function rain() {
+			if (!shower || !seeds.length) return;
+			showerClear();
+			var longest = 0;
+			for (var i = 0; i < DROPS; i++) {
+				var delay = between(0, 1.3), dur = between(1.9, 3.3);
+				if (delay + dur > longest) longest = delay + dur;
+				var wrap = document.createElement('span');
+				wrap.className = 'hhdrop';
+				// 5 to 86 rather than 0 to 100, against a drift of at most 36px
+				// and a drop at most 42px wide: left is the drop's own left
+				// edge, so a wider span lets one reach the edge of the page
+				// and be sliced in half by the overflow on the way down. On a
+				// 900px page the rightmost lands at 774 + 42 + 36 = 852.
+				wrap.style.left = between(5, 86).toFixed(2) + '%';
+				wrap.style.animationDelay = delay.toFixed(2) + 's';
+				wrap.style.animationDuration = dur.toFixed(2) + 's';
+				wrap.style.setProperty('--hhdrift', Math.round(between(-36, 36)) + 'px');
+				wrap.style.setProperty('--hhspin', Math.round(between(-540, 540)) + 'deg');
+				var size = Math.round(between(26, 42));
+				var img = document.createElement('img');
+				img.className = 'hhloot';
+				img.alt = '';
+				img.width = size;
+				img.height = size;
+				img.src = seeds[Math.floor(Math.random() * seeds.length)];
+				wrap.appendChild(img);
+				shower.appendChild(wrap);
+			}
+			showerTimer = setTimeout(showerClear, (longest + 0.4) * 1000);
+		}
+
 		function danceEnd() {
 			if (!dancing) return;
 			var el = dancing.querySelector('.hhhopper');
@@ -660,6 +718,9 @@
 		function play(tune) {
 			open();
 			if (!ctx || playing) return;
+			// A shower from the last song is still falling if they start the
+			// next one quickly. Clear it rather than let the two overlap.
+			showerClear();
 			master.gain.value = muted() ? 0 : 1;
 			clearPending();
 			voices = [];
@@ -698,6 +759,9 @@
 			later(function () {
 				hushEnd(); lyricsEnd(); ringerEnd(); danceEnd(); busy(false);
 				voices = [];
+				// Only here, at a song's own end. A stop is someone asking for
+				// quiet, and answering it with a shower of loot is not that.
+				rain();
 			}, 1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}
 

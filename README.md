@@ -131,6 +131,39 @@ with the wrapper sliding the finished result around, a frame costs nothing.
 The general rule, since both figures carry that chain: **never animate an
 element that has `filter` on it.** Put a wrapper around it and animate that.
 
+## The shower
+
+When a song reaches its end, twenty pieces of the choir's own loot &mdash; the
+hell pick, the six hell gems and the hell scepter &mdash; fall down the page.
+**Only at a song's own end.** A stop is someone asking for quiet, and answering
+that with a shower of loot is not quiet.
+
+**All eight are greyscale line art**, measured: every pixel R=G=B, around 560 of
+each 900 opaque white, none transparent. That is the only reason `#hhcut` serves
+them unchanged, and it is the thing to check before adding a ninth. The filter
+flattens colour to black on its way to turning brightness into alpha, so a
+*coloured* item would rain down as a black silhouette.
+
+The same separation the penguin needed applies here with twenty elements rather
+than one: **the fall is on a wrapper and the filter on the picture.** There is
+no blur in this chain, unlike the figures' &mdash; theirs is there to hide a
+3.4&times; upscale, and loot is drawn near its own size.
+
+Every drop is made at once, each with its own `animation-delay`, so there is one
+element per drop and **one** timeout to sweep them all. Sweeping on a timer
+rather than listening for `animationend` is deliberate: a page the browser is
+not painting runs no animations, so `animationend` may never arrive and the
+drops would pile up for ever.
+
+The spread is bounded on purpose. `left` runs 5% to 86%, against a drift of at
+most 36px and a drop at most 42px wide, because `left` is the drop's own left
+edge: let it run the full width and a drop reaches the edge of the page and gets
+sliced in half by the overflow on the way down.
+
+The seeds are declared in the markup rather than built in `hhtune.js`, which
+also **is** the preload: a `display: none` image is still fetched, so by the time
+the first song ends the browser already has all eight.
+
 ## Stop
 
 A tune is scheduled whole the moment you press play: every note on the audio

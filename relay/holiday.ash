@@ -115,6 +115,7 @@ string hhBlock() {
 	}
 	out.append(hhButton("jingle", "Jingle Bells"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
+	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();

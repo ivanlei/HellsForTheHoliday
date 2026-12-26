@@ -28,6 +28,22 @@
 	// not, so a rewritten line is caught by check.py rather than by watching the
 	// altar and wondering. Both of these tunes are out of copyright; a spoofed
 	// line is yours to write.
+	// The dreidel song's notes, held apart from the words because more than one
+	// tune is sung to them. A spoof changes the words and nothing else, so it
+	// takes this array rather than a copy that could drift from it.
+	var DREIDEL_BARS = [
+		[[4, 0.5]],
+		[[0, 0.5], [0, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [0, 1], [2, 0.5]],
+		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
+		[[1, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
+		[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [2, 1]],
+		[[4, 0.5], [2, 0.5], [4, 0.5], [2, 0.5], [4, 0.5], [2, 1], [2, 0.5]],
+		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
+		[[3, 0.5], [1, 0.5], [3, 0.5], [1, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
+		[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [-1, 1]]
+	];
+	var DREIDEL_BPM = 100, DREIDEL_PICKUP = 0.5;
+
 	var TUNES = [
 		{
 			key: 'jingle',
@@ -63,23 +79,24 @@
 			// it climbs to the octave above do, which no bell has.
 			key: 'dreidel',
 			label: 'Dreidel, Dreidel, Dreidel',
-			bpm: 100,
-			pickup: 0.5,
+			bpm: DREIDEL_BPM,
+			pickup: DREIDEL_PICKUP,
 			lyrics: 'I have a lit-tle drei-del, I made it out of clay, '
 				+ 'and when it\'s dry and rea-dy, then drei-del I shall play! '
 				+ 'Oh drei-del, drei-del, drei-del, I made it out of clay, '
 				+ 'oh drei-del, drei-del, drei-del, then drei-del I shall play!',
-			bars: [
-				[[4, 0.5]],
-				[[0, 0.5], [0, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [0, 1], [2, 0.5]],
-				[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
-				[[1, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
-				[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [2, 1]],
-				[[4, 0.5], [2, 0.5], [4, 0.5], [2, 0.5], [4, 0.5], [2, 1], [2, 0.5]],
-				[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
-				[[3, 0.5], [1, 0.5], [3, 0.5], [1, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
-				[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [-1, 1]]
-			]
+			bars: DREIDEL_BARS
+		},
+		{
+			key: 'gamba',
+			label: 'Gamba, Gamba, Gamba',
+			bpm: DREIDEL_BPM,
+			pickup: DREIDEL_PICKUP,
+			lyrics: 'I had a lit-tle bud-get, I pissed my meat a-way, '
+				+ 'and when a-buel-la\'s rea-dy, oh gam-ba I will play! '
+				+ 'Oh gam-ba, gam-ba, gam-ba, I pissed my meat a-way, '
+				+ 'oh gam-ba, gam-ba, gam-ba, oh gam-ba I will play!',
+			bars: DREIDEL_BARS
 		}
 	];
 

@@ -17,12 +17,27 @@
 	//
 	// Jingle Bells (1857) and the dreidel song's tune (1927) are both out of
 	// copyright in the US. Only the notes are here; no words are.
+	// ---- the lyrics ----
+	//
+	// One syllable per note, in the order the notes are played; a rest takes
+	// none. Spaces separate words and a hyphen joins the syllables inside one,
+	// so "jin-gle" is a single word sung over two notes: it scrolls as "jingle"
+	// and is red for both of them.
+	//
+	// The count has to come out exactly. tests/hhtune.test.js fails when it does
+	// not, so a rewritten line is caught by check.py rather than by watching the
+	// altar and wondering. Both of these tunes are out of copyright; a spoofed
+	// line is yours to write.
 	var TUNES = [
 		{
 			key: 'jingle',
 			label: 'Jingle Bells',
 			bpm: 200,
 			pickup: 0,
+			lyrics: 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
+				+ 'Oh what fun it is to ride in a one-horse o-pen sleigh, hey! '
+				+ 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
+				+ 'Oh what fun it is to ride in a one-horse o-pen sleigh!',
 			bars: [
 				[[2, 1], [2, 1], [2, 2]],
 				[[2, 1], [2, 1], [2, 2]],
@@ -50,6 +65,10 @@
 			label: 'Dreidel, Dreidel, Dreidel',
 			bpm: 100,
 			pickup: 0.5,
+			lyrics: 'I have a lit-tle drei-del, I made it out of clay, '
+				+ 'and when it\'s dry and rea-dy, then drei-del I shall play! '
+				+ 'Oh drei-del, drei-del, drei-del, I made it out of clay, '
+				+ 'oh drei-del, drei-del, drei-del, then drei-del I shall play!',
 			bars: [
 				[[4, 0.5]],
 				[[0, 0.5], [0, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [0, 1], [2, 0.5]],
@@ -67,6 +86,10 @@
 	var SHORT = 0.35;	// how much of the choir's decay a short note keeps
 	var LOUD = 1.6;		// the melody's level against the choir's own chord
 	var LEAD = 0.12;	// seconds before the first note
+	// How much of a word's turn it spends sitting still under the middle of the
+	// altar before it glides on; the rest of the gap is the glide, which lands
+	// the next word on the middle exactly as it is sung.
+	var HOLD = 0.4;
 	var SWING = 820;	// ms, a shade longer than KoL's ring animation
 	var TAIL = 400;		// ms after the last note before the buttons come back
 
@@ -85,8 +108,28 @@
 		return null;
 	}
 
+	// "jin-gle" -> one word, two notes. The hyphens are the alignment and are
+	// not drawn.
+	function wordsOf(tune) {
+		var out = [], raw = tune.lyrics.split(/\s+/), i;
+		for (i = 0; i < raw.length; i++) {
+			if (!raw[i]) continue;
+			out.push({text: raw[i].split('-').join(''), syllables: raw[i].split('-').length});
+		}
+		return out;
+	}
+
+	function noteCount(tune) {
+		var n = 0, b, k;
+		for (b = 0; b < tune.bars.length; b++) {
+			for (k = 0; k < tune.bars[b].length; k++) if (tune.bars[b][k][0] >= 0) n++;
+		}
+		return n;
+	}
+
 	if (typeof module !== 'undefined' && module.exports) {
-		module.exports = {SCALE: SCALE, TUNES: TUNES, bellsFor: bellsFor};
+		module.exports = {SCALE: SCALE, TUNES: TUNES, bellsFor: bellsFor,
+			wordsOf: wordsOf, noteCount: noteCount};
 		return;
 	}
 
@@ -96,6 +139,7 @@
 		if (!root || !box || !window.HB || !HB.tuning || !HB.twiddles) return;
 		var bells = root.querySelectorAll('.hbbell');
 		var field = document.getElementById('hbvalue');
+		var stuck = root.getAttribute('data-stuck') === '1';
 		var map = bellsFor(HB.tuning.notes);
 		if (!map) return;
 
@@ -196,6 +240,99 @@
 			}, SWING);
 		}
 
+		// KoL's choir strikes its own chord every second and a half, from page
+		// load, and every raised bell swings with it whether or not there is any
+		// sound. Under a melody that is noise, so the bells come down first.
+		//
+		// They come down through KoL's own click handler, which strikes a bell
+		// only as it rises: going down is silent. A stuck bell -- the ordinary
+		// case in a run -- only shudders when clicked, so there the choir is left
+		// alone rather than rattled at, and the chord plays under the tune.
+		var hushed = [];
+		function hush() {
+			hushed = [];
+			if (stuck) return;
+			for (var i = 0; i < bells.length; i++) {
+				if (raised(i)) { hushed.push(i); bells[i].click(); }
+			}
+		}
+		function hushEnd() {
+			// Every borrowed class comes off before the bells go back up, so what
+			// is raised at the end is what KoL's own value says rather than
+			// whatever a swing timer was still holding.
+			for (var i = 0; i < bells.length; i++) {
+				clearTimeout(off[i]);
+				bells[i].classList.remove('hhswing');
+				if (!raised(i)) { bells[i].classList.remove('up'); bells[i].classList.remove('ring'); }
+			}
+			for (var k = 0; k < hushed.length; k++) {
+				if (!raised(hushed[k])) bells[hushed[k]].click();
+			}
+			hushed = [];
+		}
+
+		// The lyrics scroll under the altar, the word being sung red and over the
+		// middle of it. The strip of words is what moves, not the words: one
+		// transform per word, with the hold written as the transition's delay, so
+		// the browser does the animating and there is no frame loop here.
+		var lyricOff = [];
+		function lyricsEnd() {
+			for (var i = 0; i < lyricOff.length; i++) clearTimeout(lyricOff[i]);
+			lyricOff = [];
+			var strip = document.getElementById('hhwords');
+			if (!strip) return;
+			strip.style.transition = 'none';
+			strip.style.transform = 'translateX(0)';
+			strip.innerHTML = '';
+		}
+
+		function lyrics(tune, when) {
+			var win = document.getElementById('hhlyric'), strip = document.getElementById('hhwords');
+			if (!win || !strip || !tune.lyrics) return;
+			var words = wordsOf(tune), i, total = 0;
+			for (i = 0; i < words.length; i++) total += words[i].syllables;
+			// A line that does not fit the tune is not drawn at all, rather than
+			// drawn drifting further out of time with every word.
+			if (total !== when.length) return;
+
+			// The window is the altar's own rendered width, so its middle is the
+			// altar's middle whatever KoL's zoom is doing at this page width.
+			win.style.width = Math.round(root.getBoundingClientRect().width) + 'px';
+
+			var spans = [];
+			strip.innerHTML = '';
+			for (i = 0; i < words.length; i++) {
+				if (i) strip.appendChild(document.createTextNode(' '));
+				var sp = document.createElement('span');
+				sp.appendChild(document.createTextNode(words[i].text));
+				strip.appendChild(sp);
+				spans.push(sp);
+			}
+
+			// Each word's turn starts on its first note.
+			var starts = [], k = 0;
+			for (i = 0; i < words.length; i++) { starts.push(when[k]); k += words[i].syllables; }
+
+			var mid = win.clientWidth / 2;
+			function middle(i) {
+				return Math.round(mid - (spans[i].offsetLeft + spans[i].offsetWidth / 2));
+			}
+			function step(i) {
+				for (var j = 0; j < spans.length; j++) spans[j].className = j === i ? 'hhnow' : '';
+				if (i + 1 >= spans.length) return;
+				var gap = 1000 * (starts[i + 1] - starts[i]);
+				strip.style.transition = 'transform ' + Math.round(gap * (1 - HOLD))
+					+ 'ms linear ' + Math.round(gap * HOLD) + 'ms';
+				strip.style.transform = 'translateX(' + middle(i + 1) + 'px)';
+			}
+
+			strip.style.transition = 'none';
+			strip.style.transform = 'translateX(' + middle(0) + 'px)';
+			for (i = 0; i < words.length; i++) {
+				lyricOff.push(setTimeout(step.bind(null, i), 1000 * (LEAD + starts[i])));
+			}
+		}
+
 		function busy(yes) {
 			playing = yes;
 			for (var i = 0; i < btns.length; i++) btns[i].disabled = yes;
@@ -205,21 +342,27 @@
 			open();
 			if (!ctx || playing) return;
 			master.gain.value = muted() ? 0 : 1;
+			hush();
 			var keep = setting('notes') === 'full' ? 1 : SHORT;
 			var c = HB.apply(HB.configure({up: []}), twiddles());
-			var beat = 60 / tune.bpm, t0 = ctx.currentTime + LEAD, at = 0;
+			var beat = 60 / tune.bpm, t0 = ctx.currentTime + LEAD, at = 0, when = [];
 			for (var b = 0; b < tune.bars.length; b++) {
 				for (var n = 0; n < tune.bars[b].length; n++) {
 					var deg = tune.bars[b][n][0];
 					if (deg >= 0) {
 						strike(map[deg], t0 + at * beat, c, keep);
 						setTimeout(swing.bind(null, map[deg]), 1000 * (LEAD + at * beat));
+						when.push(at * beat);
 					}
 					at += tune.bars[b][n][1];
 				}
 			}
+			lyrics(tune, when);
 			busy(true);
-			setTimeout(function () { busy(false); }, 1000 * (LEAD + at * beat) + TAIL);
+			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
+			// the tune ends, and hushEnd takes the swing classes off.
+			setTimeout(function () { hushEnd(); lyricsEnd(); busy(false); },
+				1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}
 
 		// KoL writes the hash into every form on the page; hhtune_do.ash wants it

@@ -76,6 +76,33 @@ check("and no other bell could carry them", tonics.length, 1);
 check("a tuning with no major pentachord gets no bells", t.bellsFor([0, 1, 2, 3, 4, 5, 6]), null);
 check("and neither does an empty one", t.bellsFor([]), null);
 
+// ---- the lyrics ----
+//
+// These checks are what makes a rewritten line safe to make. They say nothing
+// about WHICH words are there, so a spoof needs no test edit; they only insist
+// that the words still fit the tune, which is the part that is easy to get
+// wrong and impossible to see until the altar is halfway through singing.
+t.TUNES.forEach(function (tune) {
+	var words = t.wordsOf(tune);
+	var syllables = words.reduce(function (n, w) { return n + w.syllables; }, 0);
+	check(tune.key + ": a syllable for every note and no note spare",
+		syllables, t.noteCount(tune));
+	check(tune.key + ": every word is sung on at least one note",
+		words.every(function (w) { return w.syllables >= 1; }), true);
+	check(tune.key + ": no word is drawn empty",
+		words.every(function (w) { return w.text.length > 0; }), true);
+	check(tune.key + ": a hyphen joins syllables and is not drawn",
+		words.every(function (w) { return w.text.indexOf("-") < 0; }), true);
+});
+
+// The hyphen is the whole of the alignment notation, so pin what it means.
+check("a hyphenated word is one word over several notes",
+	t.wordsOf({lyrics: "jin-gle all the way"}),
+	[{text: "jingle", syllables: 2}, {text: "all", syllables: 1},
+		{text: "the", syllables: 1}, {text: "way", syllables: 1}]);
+check("and runs of space do not make empty words",
+	t.wordsOf({lyrics: "  oh   what  fun "}).length, 3);
+
 if (bad) {
 	console.log(bad + " failed");
 	process.exit(1);

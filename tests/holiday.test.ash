@@ -113,15 +113,15 @@ void main() {
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Jingle Bells (chorus)</button>'),
 			"a button for Jingle Bells, naming its tune and not a submit");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Play Dreidel, Dreidel, Dreidel</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Dreidel, Dreidel, Dreidel</button>'),
 			"and one for the dreidel song");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Play Gamba, Gamba, Gamba</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Gamba, Gamba, Gamba</button>'),
 			"and one for the gamba spoof");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Play Jingle Bells (the whole song)</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Jingle Bells (Feat. Uncle Crimbo)</button>'),
 			"and one for the whole song, verse and all");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="gambauncle">Play Gamba, Gamba (the Uncle P version)</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gambauncle">Gamba, Gamba, Gamba (Uncle P Remix)</button>'),
 			"and one for the second gamba spoof");
 		check(occurrences(done, 'class="hhplay"') == 5, "five buttons, no more");
 		// There is no stop button of its own: the playing tune's own button turns
@@ -155,6 +155,15 @@ void main() {
 		check(done.contains_text(".hbbell.hhswing img"),
 			"a resting bell can swing, which KoL's own rule does not reach");
 		check(done.contains_text("#hhtune .hhplay {"), "the buttons are ours, not KoL's grey");
+		// appearance:none in BOTH spellings is what keeps Safari from drawing its
+		// own rounded pill and ignoring the rest; a border alone loses to it.
+		check(done.contains_text("-webkit-appearance: none; appearance: none;"),
+			"square like KoL's own, not the platform's pill");
+		check(done.contains_text("border: 2px solid #000;")
+				&& done.contains_text("border-radius: 0; -webkit-border-radius: 0;"),
+			"a 2px black box with no rounding, which is KoL's own button shape");
+		check(done.contains_text("background: #a02626; color: #fff;"),
+			"in our red with white text rather than KoL's white with black");
 
 		// WHERE THE ROW GOES. Below KoL's own three buttons, and above nothing
 		// else, since this page adds nothing else.

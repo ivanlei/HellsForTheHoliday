@@ -64,16 +64,38 @@ string hhStyle() {
 		+ '#hhtune .hhset { display: block; margin-bottom: 8px; }'
 		+ '#hhtune .hhopt { font-size: 0.9em; }'
 		+ '#hhtune .hhopt + .hhopt { margin-left: 14px; }'
-		// KoL's own buttons on this page are grey; these are ours.
+		// KoL's own shape, taken from the game's styles.css rather than from a
+		// screenshot of it: a square 2px black box in bold, with the press shown
+		// by the background going darker.
+		//
+		//     input.button { border: 2px black solid; font-weight: bold;
+		//                    background: #FFFFFF; color: #000000;
+		//                    -webkit-appearance: none; -webkit-border-radius: 0; }
+		//     input.button:active { background-color: #ccc; }
+		//
+		// APPEARANCE: NONE IS THE LOAD-BEARING LINE, in both spellings. Without
+		// it Safari draws the platform's own rounded pill and ignores most of the
+		// rest, which is a hairline lozenge sitting among the game's chunky
+		// squares and reads as something that does not belong to the page. A
+		// border on its own loses to the native shape.
+		//
+		// Only the colours are ours: red with white text, so these read as the
+		// page's own controls rather than as KoL's grey ones.
 		+ '#hhtune .hhplay { display: block; margin: 0 auto 6px; font: inherit;'
-		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
-		+ ' background: #a02626; color: #fff; cursor: pointer; }'
+		+ ' font-weight: bold; padding: 2px 9px; cursor: pointer;'
+		+ ' background: #a02626; color: #fff; -webkit-text-fill-color: #fff;'
+		+ ' border: 2px solid #000; border-radius: 0; -webkit-border-radius: 0;'
+		+ ' -webkit-appearance: none; appearance: none; }'
+		+ '#hhtune .hhplay:active { background: #7a1c1c; }'
 		+ '#hhtune .hhplay:disabled { opacity: 0.55; cursor: default; }'
 		// The playing tune's own button IS the stop button, so it turns hollow
 		// for as long as its tune runs: the one button still live on a strip of
 		// dead ones, reading as the opposite of the filled ones around it rather
 		// than as another thing to start. hhtune.js swaps the label with it.
-		+ '#hhtune .hhplay.hhstopping { background: #fff; color: #7a2222; }'
+		// The text fill goes with the colour: on a button, as on a link, a fill
+		// is what actually paints the glyphs wherever one is set.
+		+ '#hhtune .hhplay.hhstopping { background: #fff; color: #7a2222;'
+		+ ' -webkit-text-fill-color: #7a2222; }'
 		// KoL animates .hbbell.up.ring, so a resting bell handed its own ring
 		// class does not move at all. This is the same animation with no raised
 		// bell required, which is what a bell that rings only for a note wants.
@@ -141,7 +163,7 @@ string hhStyle() {
 // the script does not have is taken off the page rather than left doing
 // nothing; the checker makes sure the two sides agree before that can happen.
 string hhButton(string key, string label) {
-	return '<button type="button" class="hhplay" data-tune="' + key + '">Play ' + label + '</button>';
+	return '<button type="button" class="hhplay" data-tune="' + key + '">' + label + '</button>';
 }
 
 // One of the two settings as a link that swaps it, for the script to bind.
@@ -175,11 +197,11 @@ string hhBlock() {
 	}
 	// Each song sits above its own spoofs and longer forms: the two Jingle
 	// Bells together, then the dreidel song with the two gambas under it.
-	out.append(hhButton("jingle", "Jingle Bells"));
-	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
+	out.append(hhButton("jingle", "Jingle Bells (chorus)"));
+	out.append(hhButton("jinglewhole", "Jingle Bells (Feat. Uncle Crimbo)"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
 	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
-	out.append(hhButton("gambauncle", "Gamba, Gamba (the Uncle P version)"));
+	out.append(hhButton("gambauncle", "Gamba, Gamba, Gamba (Uncle P Remix)"));
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();

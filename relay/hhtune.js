@@ -116,7 +116,7 @@
 	var TUNES = [
 		{
 			key: 'jingle',
-			label: 'Jingle Bells',
+			label: 'Jingle Bells (chorus)',
 			bpm: 200,
 			pickup: 0,
 			lyrics: JINGLE_CHORUS_LYRICS,
@@ -126,7 +126,7 @@
 			// The whole song. It shares both halves with the chorus-only tune
 			// rather than repeating them, so the two cannot drift.
 			key: 'jinglewhole',
-			label: 'Jingle Bells (the whole song)',
+			label: 'Jingle Bells (Feat. Uncle Crimbo)',
 			bpm: 200,
 			pickup: 0,
 			lyrics: JINGLE_VERSE_LYRICS + JINGLE_CHORUS_LYRICS,
@@ -162,7 +162,7 @@
 			// DREIDEL_BARS, which is the point of hoisting it: the melody is
 			// written once and a spoof is words only.
 			key: 'gambauncle',
-			label: 'Gamba, Gamba (the Uncle P version)',
+			label: 'Gamba, Gamba, Gamba (Uncle P Remix)',
 			bpm: DREIDEL_BPM,
 			pickup: DREIDEL_PICKUP,
 			lyrics: 'Un-cle P\'s a crim-i-nal, he took my meat a-way, '

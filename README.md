@@ -85,6 +85,52 @@ one button a tune and the script matches them up by name, which `check.py`
 checks both ways: a button for a tune no script plays is as much a bug as a tune
 no button reaches.
 
+## The dancer
+
+The Uncle P Remix brings a second figure on, KoL's own shop penguin
+(`/images/otherimages/town/shoppeng.gif`), who hops on every note the song
+sounds. He stands where the ringer stands and at the same size, which is why
+the box is a shared `.hhfigure` class rather than a second copy of the same
+numbers: the two never appear together, and sharing the rule is what stops one
+drifting away from the other.
+
+**What differs between the two figures is where the feet are, and nothing
+else.** The ringer's ink stops at y=93 of his 100, so 7% of his box is blank
+and is taken off the bottom; the penguin's runs to y=98, so only 2% is. Swap
+those and one of them floats above the altar's base or sinks into it.
+
+He is the same kind of picture as the ringer -- a 60&times;100 gif with no
+alpha, 3977 of its 6000 pixels opaque white -- so he takes the same filter
+chain, `#hhcut` included. Anything else put beside the altar probably will too.
+
+**Which tune a dancer belongs to is said in the markup**, as a `data-tune` on
+the element, and the player looks for a `.hhdancer` matching the tune it is
+about to play. Another figure for another song is markup and nothing else.
+That is deliberately the opposite of how the ringer is chosen: *his* part is
+worked out from `HB.tuning`, because which notes no bell can reach is a fact
+about the choir, and a retune moves it on its own. A dancer plays nothing, so
+there is nothing to work out and the fact is simply stated.
+
+One trap that the suite now pins: the dancer's `data-tune` sits up by the
+altar, well before the buttons, so a test asking where `data-tune="gambauncle"`
+first appears finds *him*, not his button. The button-order check matches on
+`class="hhplay" data-tune=...` for that reason.
+
+The hop is two keyframes, one mirrored, alternated per note so it leans one way
+and then the other and reads as a dance rather than a twitch. At this song's
+100bpm the shortest note is half a beat, 0.3s, so the hop has to finish inside
+that: 0.26s leaves it a little room. It pivots at the feet.
+
+**What moves is not what is filtered**, and that separation is the only reason
+the `.hhhopper` wrapper exists. With the hop on the image itself, every frame of
+it re-ran the whole chain &mdash; a blur, a contrast and an SVG colour matrix
+over a 204&times;340 box &mdash; and the repaint that caused reached the altar,
+which showed as the altar flickering while the penguin danced. Filtered once,
+with the wrapper sliding the finished result around, a frame costs nothing.
+
+The general rule, since both figures carry that chain: **never animate an
+element that has `filter` on it.** Put a wrapper around it and animate that.
+
 ## Stop
 
 A tune is scheduled whole the moment you press play: every note on the audio

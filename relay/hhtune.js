@@ -446,6 +446,58 @@
 			}
 		}
 
+		// ---- the dancer ----
+		//
+		// A figure who belongs to one tune and hops on every note of it. Which
+		// tune is HIS is said in the markup, by the data-tune on the element,
+		// not here: another dancer for another song is markup and nothing else.
+		//
+		// That is the opposite of how the ringer is chosen, and deliberately so.
+		// The ringer is worked out -- he plays whatever degrees no bell in
+		// HB.tuning can reach, so a retuned choir moves his part on its own.
+		// A dancer plays nothing. There is nothing to work out, so the fact of
+		// who dances to what is just stated.
+		var dancers = root.querySelectorAll('.hhdancer');
+		var dancing = null, hops = 0;
+
+		function danceStart(tune) {
+			dancing = null;
+			hops = 0;
+			for (var i = 0; i < dancers.length; i++) {
+				if (dancers[i].getAttribute('data-tune') === tune.key) dancing = dancers[i];
+			}
+			if (dancing) dancing.classList.add('hhhere');
+		}
+
+		// The two keyframes are one hop mirrored, so alternating them leans him
+		// one way and then the other. flash() is no use here: it puts the SAME
+		// class back, and the point is to swap which one is on. Both come off
+		// first, then the reflow, then the other one goes on -- without the
+		// reflow the browser coalesces the removal and the addition and the
+		// animation never restarts.
+		//
+		// THE WRAPPER HOPS, NOT THE IMAGE. The image carries the filter chain
+		// that takes its white out, and animating the filtered element re-ran
+		// that whole chain every frame, which repainted enough of the altar to
+		// make it flicker. Moving the finished picture costs nothing.
+		function hop() {
+			if (!dancing) return;
+			var el = dancing.querySelector('.hhhopper');
+			if (!el) return;
+			el.classList.remove('hhhopa');
+			el.classList.remove('hhhopb');
+			void el.offsetWidth;
+			el.classList.add((hops++ % 2) ? 'hhhopb' : 'hhhopa');
+		}
+
+		function danceEnd() {
+			if (!dancing) return;
+			var el = dancing.querySelector('.hhhopper');
+			if (el) { el.classList.remove('hhhopa'); el.classList.remove('hhhopb'); }
+			dancing.classList.remove('hhhere');
+			dancing = null;
+		}
+
 		// KoL's choir strikes its own chord every second and a half, from page
 		// load, and every raised bell swings with it whether or not there is any
 		// sound. Under a melody that is noise, so the bells come down first.
@@ -601,6 +653,7 @@
 			drop();
 			lyricsEnd();
 			ringerEnd();
+			danceEnd();
 			busy(false);
 		}
 
@@ -630,6 +683,7 @@
 						} else {
 							later(swing.bind(null, bell), 1000 * (LEAD + at * beat));
 						}
+						later(hop, 1000 * (LEAD + at * beat));
 						when.push(at * beat);
 					}
 					at += tune.bars[b][n][1];
@@ -637,11 +691,12 @@
 			}
 			lyrics(tune, when);
 			ringerShow(mine);
+			danceStart(tune);
 			busy(true, indexOf(tune));
 			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
 			// the tune ends, and hushEnd takes the swing classes off.
 			later(function () {
-				hushEnd(); lyricsEnd(); ringerEnd(); busy(false);
+				hushEnd(); lyricsEnd(); ringerEnd(); danceEnd(); busy(false);
 				voices = [];
 			}, 1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}

@@ -120,19 +120,33 @@ string hhStyle() {
 		// compositor showing a layer's opaque backing where a re-render blends
 		// it away, and it means a snapshot cannot see the bug. On a white page
 		// the white needs no dropping anyway.
-		+ '#hhringer { position: absolute; left: -212px; bottom: 0; width: 204px;'
+		//
+		// The box is .hhfigure and is SHARED, because there is more than one
+		// figure now and they stand in the same place at the same size. They
+		// never appear together -- each belongs to a different tune -- so one
+		// box serves both, and sharing it is what stops the second one drifting
+		// away from the first.
+		+ '.hhfigure { position: absolute; left: -212px; bottom: 0; width: 204px;'
 		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
 		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
-		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
+		+ '.hhfigure.hhhere { opacity: 1; transform: translateX(0); }'
 		// Drawn 3.4 times its own size, the gif's sixteen levels of grey show up
 		// as grain and stair-stepped edges. Blurring under half a source pixel
 		// and pulling the contrast back out rounds the steps and takes the grain
 		// with them, without the thickening that more contrast than this gives
 		// his eyebrows. There is no better source: a KoL custom avatar is 60x100
 		// and that is all of it.
-		+ '#hhringer .hhfig { position: absolute; left: 0; bottom: -24px;'
-		+ ' display: block; width: 204px; height: 340px;'
+		// Both pictures are 60x100 gifs with no alpha, so both take the same
+		// chain.
+		+ '.hhfigure .hhfig { position: absolute; left: 0; display: block;'
+		+ ' width: 204px; height: 340px;'
 		+ ' filter: blur(0.9px) contrast(2.2) url(#hhcut); }'
+		// WHAT DIFFERS BETWEEN THEM IS WHERE THE FEET ARE, and nothing else.
+		// The ringer's ink stops at y=93 of 100, so 7% of his box is blank and
+		// comes off the bottom; the dancer's runs to y=98, so only 2% does.
+		// Get this wrong and one of them floats or sinks into the altar's base.
+		+ '#hhringer .hhfig { bottom: -24px; }'
+		+ '#hhdancer .hhfig { bottom: -7px; }'
 		// The bells hang from his hands, at the altar's own full size, and the
 		// lower of the two is in the hand nearer us, so pitch still runs left to
 		// right across the ringer and the altar together. 32px up is his hand
@@ -153,9 +167,32 @@ string hhStyle() {
 		// HE MUST NEVER BE SLID OVER THE ALTAR to save room. The gif has no
 		// transparency -- it is an opaque white rectangle with a drawing on it --
 		// so anything he overlaps he blanks out, bell 1 included.
-		+ '@media (max-width: 924px) { #hhringer { zoom: 0.58; } }'
-		+ '@media (max-width: 754px) { #hhringer { zoom: 0.4; } }'
-		+ '@media (max-width: 678px) { #hhringer { zoom: 0.28; } }'
+		+ '@media (max-width: 924px) { .hhfigure { zoom: 0.58; } }'
+		+ '@media (max-width: 754px) { .hhfigure { zoom: 0.4; } }'
+		+ '@media (max-width: 678px) { .hhfigure { zoom: 0.28; } }'
+		// The dance: a hop on every note the tune sounds, leaning one way and
+		// then the other so it reads as dancing rather than as a twitch. At this
+		// song's 100bpm the shortest note is 0.3s, so the hop has to be done
+		// inside that or the next one starts while this one is still in the air
+		// -- 0.26s leaves it a little room. The two keyframes are the same hop
+		// mirrored; hhtune.js alternates them.
+		+ '@keyframes hhhopa { 0% { transform: translateY(0) rotate(0deg); }'
+		+ ' 40% { transform: translateY(-18px) rotate(-7deg); }'
+		+ ' 100% { transform: translateY(0) rotate(0deg); } }'
+		+ '@keyframes hhhopb { 0% { transform: translateY(0) rotate(0deg); }'
+		+ ' 40% { transform: translateY(-18px) rotate(7deg); }'
+		+ ' 100% { transform: translateY(0) rotate(0deg); } }'
+		// WHAT MOVES IS NOT WHAT IS FILTERED, and that separation is the whole
+		// reason this wrapper exists. With the hop on the image itself, every
+		// frame of it re-ran that filter chain -- a blur, a contrast and an SVG
+		// colour matrix over a 204x340 box -- and the repaint that caused took
+		// the altar with it, which showed up as the altar flickering while the
+		// penguin danced. The image is filtered once and the wrapper slides the
+		// finished result around, which costs nothing per frame.
+		+ '#hhdancer .hhhopper { position: absolute; left: 0; top: 0;'
+		+ ' width: 204px; height: 340px; transform-origin: 50% 100%; }'
+		+ '#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }'
+		+ '#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }'
 		+ '</style>';
 }
 
@@ -269,13 +306,27 @@ string hhRinger(string page) {
 		+ '<feColorMatrix type="matrix" values="'
 		+ '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 1 0" />'
 		+ '</filter></svg>';
+	// WHICH TUNE A DANCER BELONGS TO IS SAID HERE, in the markup, not in
+	// hhtune.js: the player looks for a .hhdancer whose data-tune matches the
+	// tune it is about to play, so another figure for another song is this
+	// markup and nothing else. The ringer is not one of these -- which notes
+	// are his is worked out from the tuning, not declared.
+	//
+	// Same picture shape as the ringer, same 60x100 gif with no alpha, so the
+	// same filter chain takes his white out too.
 	return page.substring(0, at)
 		+ cut
-		+ '<div id="hhringer">'
+		+ '<div id="hhringer" class="hhfigure">'
 		+ '<img class="hhfig" width="204" height="340" alt="a little ringer"'
 		+ ' src="/images/otherimages/customavatars/666.gif" />'
 		+ '<span class="hhbell hhlow">' + bell + '</span>'
 		+ '<span class="hhbell hhhigh">' + bell + '</span>'
+		+ '</div>'
+		+ '<div id="hhdancer" class="hhfigure hhdancer" data-tune="gambauncle">'
+		+ '<span class="hhhopper">'
+		+ '<img class="hhfig" width="204" height="340" alt="a little dancer"'
+		+ ' src="/images/otherimages/town/shoppeng.gif" />'
+		+ '</span>'
 		+ '</div>'
 		+ page.substring(at, page.length());
 }

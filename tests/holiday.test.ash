@@ -61,14 +61,14 @@ void main() {
 		// THE RINGER. He plays the two notes that are below every bell on the
 		// altar, which is the only reason the Jingle Bells verse can be played
 		// at all.
-		check(done.contains_text('<div id="hhringer">'), "the ringer is on the page");
+		check(done.contains_text('<div id="hhringer" class="hhfigure">'), "the ringer is on the page");
 		check(done.index_of('id="hb"') < done.index_of('id="hhringer"')
 				&& done.index_of('id="hhringer"') < done.index_of('class="hbbell"'),
 			"inside the altar's own box, before its bells: KoL's zoom takes him with it");
 		// The class is in the stylesheet, naturally; what matters is that the div
 		// is not wearing it.
-		check(done.contains_text('<div id="hhringer"><img'), "and invisible until a tune needs him");
-		check(done.contains_text("#hhringer.hhhere { opacity: 1;"),
+		check(done.contains_text('<div id="hhringer" class="hhfigure"><img'), "and invisible until a tune needs him");
+		check(done.contains_text(".hhfigure.hhhere { opacity: 1;"),
 			"which is the class hhtune.js adds to walk him on");
 		check(occurrences(done, 'class="hhbell') == 2, "he carries two bells, one a note");
 		check(done.index_of('class="hhbell hhlow"') < done.index_of('class="hhbell hhhigh"'),
@@ -80,16 +80,18 @@ void main() {
 		// He holds them in front of himself, which is what later siblings do.
 		check(done.index_of('class="hhfig"') < done.index_of('class="hhbell'),
 			"and the bells come after him, so they paint over him rather than behind");
+		// Covers every figure on the page, not just the ringer: both pictures are
+		// named off KoL's own image host, which is where the wiki says they live.
 		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
 		check(occurrences(done, "hellsbell1.png") == 3,
 			"his bells are the altar's own art: bell 1 on the altar, and his two");
-		check(done.contains_text("#hhringer { position: absolute; left: -212px;"),
+		check(done.contains_text(".hhfigure { position: absolute; left: -212px;"),
 			"he stands outside the altar, to its left, below all seven bells in pitch");
 		check(done.contains_text("#hhringer .hhbell img { display: block; width: 34px; height: 77px;"),
 			"his bells are the altar's own size, not scaled down");
 		check(done.contains_text("#hhringer .hhbell { position: absolute; bottom: 32px; }"),
 			"and hang from his hands at 109, a bell's length below them");
-		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.58; } }"),
+		check(done.contains_text("@media (max-width: 924px) { .hhfigure { zoom: 0.58; } }"),
 			"a page too narrow for him shrinks him rather than cutting him off");
 		// The cut has to come LAST in the chain: it reads brightness, so it must
 		// run after the contrast that sets the brightness.
@@ -101,11 +103,37 @@ void main() {
 		// space has luminance 0, so one-minus-luminance makes it opaque.
 		check(done.contains_text("-0.2126 -0.7152 -0.0722 1 0"),
 			"the cut carries the source alpha through rather than using an offset");
+		// The dancer: a second figure, standing in the same place at the same
+		// size, which is why the box is a shared class rather than copied.
+		check(done.contains_text('<div id="hhdancer" class="hhfigure hhdancer" data-tune="gambauncle">'),
+			"a dancer, who says in the markup which tune he belongs to");
+		check(done.contains_text('src="/images/otherimages/town/shoppeng.gif"'),
+			"drawn from KoL's own image host, not hotlinked off the wiki");
+		// His ink runs to y=98 of 100 against the ringer's y=93, so less of his
+		// box is blank below the feet. Swap these and one of them floats.
+		check(done.contains_text("#hhringer .hhfig { bottom: -24px; }")
+				&& done.contains_text("#hhdancer .hhfig { bottom: -7px; }"),
+			"each stands on the altar's base, by its own picture's feet");
+		check(done.contains_text("#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }")
+				&& done.contains_text("#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }"),
+			"and hops two ways, so it reads as a dance and not a twitch");
+		// THE HOP IS NOT ON THE FILTERED ELEMENT. It was, and every frame re-ran
+		// a blur, a contrast and an SVG colour matrix over a 204x340 box, which
+		// repainted enough of the altar to make it flicker while he danced.
+		check(done.contains_text('<span class="hhhopper">'), "a wrapper to do the moving");
+		check(!done.contains_text(".hhfig.hhhop"),
+			"the picture itself never animates: filtering it once is the point");
+		check(done.index_of('class="hhhopper"') < done.index_of('alt="a little dancer"'),
+			"and it wraps the picture rather than sitting beside it");
+		// 100bpm, and the shortest note in this song is half a beat: 0.3s. A hop
+		// longer than that is still in the air when the next note lands.
+		check(done.contains_text("transform-origin: 50% 100%;"),
+			"pivoting at the feet, which is where a hop pivots");
 		check(done.contains_text("filter: blur(0.9px) contrast(2.2) url(#hhcut);"),
 			"and drawn over three times its size, the gif's grain is smoothed out");
 		// His picture is an opaque white rectangle, so anything he covers he
 		// blanks. He is only ever beside the altar, never over it.
-		check(!done.contains_text("#hhringer { left: -90px"),
+		check(!done.contains_text(".hhfigure { left: -90px"),
 			"he is never slid over the altar to save room: he would blank it out");
 		// A blend mode here cost more than it bought: see the comment in hhStyle.
 		check(!done.contains_text("mix-blend-mode"),
@@ -136,12 +164,16 @@ void main() {
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
-		// Each song above its own spoofs and longer forms.
-		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="jinglewhole"')
-				&& done.index_of('data-tune="jinglewhole"') < done.index_of('data-tune="dreidel"')
-				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"')
-				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="gambauncle"'),
+		// Each song above its own spoofs and longer forms. The BUTTON is what is
+		// compared, not the bare data-tune: the dancer carries one too, and his
+		// sits up by the altar, well before any of these.
+		check(done.index_of('class="hhplay" data-tune="jingle"') < done.index_of('class="hhplay" data-tune="jinglewhole"')
+				&& done.index_of('class="hhplay" data-tune="jinglewhole"') < done.index_of('class="hhplay" data-tune="dreidel"')
+				&& done.index_of('class="hhplay" data-tune="dreidel"') < done.index_of('class="hhplay" data-tune="gamba"')
+				&& done.index_of('class="hhplay" data-tune="gamba"') < done.index_of('class="hhplay" data-tune="gambauncle"'),
 			"and one button above the next, each song above its own spoofs and longer forms");
+		check(done.index_of('data-tune="gambauncle"') < done.index_of('class="hhplay"'),
+			"the dancer's own data-tune comes first, which is why the check above is specific");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");
 		check(done.contains_text('data-what="notes" data-one="short" data-two="full"'),

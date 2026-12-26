@@ -93,7 +93,7 @@
 			bpm: DREIDEL_BPM,
 			pickup: DREIDEL_PICKUP,
 			lyrics: 'I had a lit-tle bud-get, I pissed my meat a-way, '
-				+ 'and when a-buel-la\'s rea-dy, oh gam-ba I will play! '
+				+ 'un-til A-bue-la\'s rea-dy, oh gam-ba I will play! '
 				+ 'Oh gam-ba, gam-ba, gam-ba, I pissed my meat a-way, '
 				+ 'oh gam-ba, gam-ba, gam-ba, oh gam-ba I will play!',
 			bars: DREIDEL_BARS

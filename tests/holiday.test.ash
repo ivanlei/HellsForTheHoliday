@@ -91,19 +91,25 @@ void main() {
 			"and hang from his hands at 109, a bell's length below them");
 		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.58; } }"),
 			"a page too narrow for him shrinks him rather than cutting him off");
-		check(done.contains_text("filter: blur(0.9px) contrast(2.2);"),
+		// The cut has to come LAST in the chain: it reads brightness, so it must
+		// run after the contrast that sets the brightness.
+		check(done.contains_text('<filter id="hhcut"'),
+			"his white is turned into transparency rather than matched to the page");
+		check(done.contains_text('color-interpolation-filters="sRGB"'),
+			"in sRGB, not the linearRGB an svg filter would otherwise default to");
+		// Offset 1 with a zero alpha column draws a black box around him: empty
+		// space has luminance 0, so one-minus-luminance makes it opaque.
+		check(done.contains_text("-0.2126 -0.7152 -0.0722 1 0"),
+			"the cut carries the source alpha through rather than using an offset");
+		check(done.contains_text("filter: blur(0.9px) contrast(2.2) url(#hhcut);"),
 			"and drawn over three times its size, the gif's grain is smoothed out");
 		// His picture is an opaque white rectangle, so anything he covers he
 		// blanks. He is only ever beside the altar, never over it.
 		check(!done.contains_text("#hhringer { left: -90px"),
 			"he is never slid over the altar to save room: he would blank it out");
-		// The same fact from the other side: his white has to fall away, because
-		// the gif carries no alpha channel to do it for him.
-		check(done.contains_text("mix-blend-mode: multiply;"),
-			"his picture's opaque white is blended away rather than drawn as a box");
-		check(done.index_of("mix-blend-mode") > done.index_of("#hhringer { position: absolute")
-				&& done.index_of("mix-blend-mode") < done.index_of("#hhringer.hhhere"),
-			"on the ringer itself, not the image: opacity makes this a stacking context");
+		// A blend mode here cost more than it bought: see the comment in hhStyle.
+		check(!done.contains_text("mix-blend-mode"),
+			"no blend mode on the ringer: it showed a white box a screenshot could not see");
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");

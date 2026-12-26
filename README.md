@@ -115,15 +115,36 @@ is 60&times;100 and that is all of it.
 touching how he is drawn. KoL's own art here is PNG with an alpha channel, so
 the altar and the bells sit on whatever is behind them; the custom avatar is a
 GIF with none at all &mdash; 4582 of its 6000 pixels are opaque white &mdash; so
-drawn plainly he is a white rectangle with a drawing on it. That is invisible on
-a white page and a glaring box on any other, which is exactly how it was first
-reported. `mix-blend-mode: multiply` drops the white and leaves the ink. It sits
-on `#hhringer` and not on the `img` because the opacity and transform that fade
-him in make that element a stacking context, so a blend mode on the child would
-have nothing but its own box to blend against.
+drawn plainly he is a white rectangle with a drawing on it.
 
-That one is worth checking in WebKit rather than in a Chromium preview, which
-draws the white-on-white case identically either way and so shows nothing.
+The fix is to take the white *out of the picture*, with the `#hhcut` SVG filter
+at the end of his filter chain. It turns brightness into transparency: the alpha
+of each pixel becomes its own alpha minus its luminance, with the colour flat
+black, so white goes to nothing, ink stays, and the greys between land at the
+partial alpha antialiasing wanted anyway.
+
+Two traps in that filter, both of which were walked into:
+
+- **The alpha column must be 1 and the offset 0.** Written the obvious way
+  instead &mdash; offset 1, alpha "one minus luminance" &mdash; every part of the
+  filter region the source left empty has luminance 0 and so comes out fully
+  opaque, and he gets a black rectangle around him instead of a white one.
+- **`color-interpolation-filters="sRGB"`.** An SVG filter defaults to linearRGB,
+  which shifts every grey.
+
+`mix-blend-mode: multiply` was tried first and is the wrong shape of fix: it
+hides the white against the backdrop rather than removing it, so it only works
+when the backdrop is what you guessed. On the real client it was worse than
+nothing.
+
+**That bug could not be screenshotted**, which is the most useful thing in this
+section. A white box was on screen and absent from every capture of it &mdash;
+the signature of a compositing artifact, where the live compositor shows a
+layer's opaque backing and any re-render blends it away. `WKWebView.takeSnapshot`
+re-renders, so a snapshot tool is blind to it *by construction*, and so is a
+Chromium preview pane. If something looks wrong on the page and keeps
+photographing fine, stop trying to capture it and change the thing that makes a
+separate layer.
 
 He wants 212px to the left of the altar's 500, which a page narrower than about
 924 has not got, so below that he is zoomed down in steps rather than cut off by

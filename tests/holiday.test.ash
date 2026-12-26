@@ -58,6 +58,59 @@ void main() {
 			"and above KoL's forms, so it sits right under it");
 		check(done.index_of('id="hhlyric"') < done.index_of('id="hhtune"'),
 			"with the buttons below it");
+		// THE RINGER. He plays the two notes that are below every bell on the
+		// altar, which is the only reason the Jingle Bells verse can be played
+		// at all.
+		check(done.contains_text('<div id="hhringer">'), "the ringer is on the page");
+		check(done.index_of('id="hb"') < done.index_of('id="hhringer"')
+				&& done.index_of('id="hhringer"') < done.index_of('class="hbbell"'),
+			"inside the altar's own box, before its bells: KoL's zoom takes him with it");
+		// The class is in the stylesheet, naturally; what matters is that the div
+		// is not wearing it.
+		check(done.contains_text('<div id="hhringer"><img'), "and invisible until a tune needs him");
+		check(done.contains_text("#hhringer.hhhere { opacity: 1;"),
+			"which is the class hhtune.js adds to walk him on");
+		check(occurrences(done, 'class="hhbell') == 2, "he carries two bells, one a note");
+		check(done.index_of('class="hhbell hhlow"') < done.index_of('class="hhbell hhhigh"'),
+			"the lower on the left, so pitch runs one way across him and the altar");
+		check(done.contains_text('src="/images/otherimages/customavatars/666.gif"'),
+			"his picture is KoL's own, served from KoL");
+		check(done.contains_text('width="204" height="340"'),
+			"drawn large enough that the bells reach his hands");
+		// He holds them in front of himself, which is what later siblings do.
+		check(done.index_of('class="hhfig"') < done.index_of('class="hhbell'),
+			"and the bells come after him, so they paint over him rather than behind");
+		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
+		check(occurrences(done, "hellsbell1.png") == 3,
+			"his bells are the altar's own art: bell 1 on the altar, and his two");
+		check(done.contains_text("#hhringer { position: absolute; left: -212px;"),
+			"he stands outside the altar, to its left, below all seven bells in pitch");
+		check(done.contains_text("#hhringer .hhbell img { display: block; width: 34px; height: 77px;"),
+			"his bells are the altar's own size, not scaled down");
+		check(done.contains_text("#hhringer .hhbell { position: absolute; bottom: 32px; }"),
+			"and hang from his hands at 109, a bell's length below them");
+		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.58; } }"),
+			"a page too narrow for him shrinks him rather than cutting him off");
+		// The cut has to come LAST in the chain: it reads brightness, so it must
+		// run after the contrast that sets the brightness.
+		check(done.contains_text('<filter id="hhcut"'),
+			"his white is turned into transparency rather than matched to the page");
+		check(done.contains_text('color-interpolation-filters="sRGB"'),
+			"in sRGB, not the linearRGB an svg filter would otherwise default to");
+		// Offset 1 with a zero alpha column draws a black box around him: empty
+		// space has luminance 0, so one-minus-luminance makes it opaque.
+		check(done.contains_text("-0.2126 -0.7152 -0.0722 1 0"),
+			"the cut carries the source alpha through rather than using an offset");
+		check(done.contains_text("filter: blur(0.9px) contrast(2.2) url(#hhcut);"),
+			"and drawn over three times its size, the gif's grain is smoothed out");
+		// His picture is an opaque white rectangle, so anything he covers he
+		// blanks. He is only ever beside the altar, never over it.
+		check(!done.contains_text("#hhringer { left: -90px"),
+			"he is never slid over the altar to save room: he would blank it out");
+		// A blend mode here cost more than it bought: see the comment in hhStyle.
+		check(!done.contains_text("mix-blend-mode"),
+			"no blend mode on the ringer: it showed a white box a screenshot could not see");
+
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
@@ -66,14 +119,27 @@ void main() {
 			"and one for the dreidel song");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Play Gamba, Gamba, Gamba</button>'),
 			"and one for the gamba spoof");
-		check(occurrences(done, 'class="hhplay"') == 3, "three buttons, no more");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Play Jingle Bells (the whole song)</button>'),
+			"and one for the whole song, verse and all");
+		check(occurrences(done, 'class="hhplay"') == 4, "four buttons, no more");
+		// Stop is NOT one of the play buttons, and that is load-bearing: busy()
+		// disables every .hhplay while a tune runs, so a Stop wearing that class
+		// would switch itself off at the moment it became useful.
+		check(done.contains_text('<button type="button" class="hhstop" disabled>Stop</button>'),
+			"a stop button, served dead because nothing is playing yet");
+		check(occurrences(done, 'class="hhstop"') == 1, "one of it");
+		check(done.index_of('class="hhstop"') > done.index_of('data-tune="jinglewhole"'),
+			"after the tunes it stops");
+		check(done.contains_text("#hhtune .hhstop:disabled { opacity: 0.4;"),
+			"dimmed rather than hidden, so the strip does not shift when pressed");
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
 		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"')
-				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"'),
+				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"')
+				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="jinglewhole"'),
 			"and one button above the next, in the order the tunes are written");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");
@@ -117,11 +183,12 @@ void main() {
 			check(occurrences(done, 'class="hhopt"') == 1, "a setting turned off is not drawn");
 			check(!done.contains_text('data-what="notes"'), "and it is the notes that went");
 			check(done.contains_text("<b>lift</b>"), "the one left says where it stands");
-			check(occurrences(done, 'class="hhplay"') == 2, "the buttons stay either way");
+			check(occurrences(done, 'class="hhplay"') == 4, "the buttons stay either way");
 
 			set_property(HH_ON, "false");
 			done = page.hhDecorate();
 			check(!done.contains_text('class="hhplay"'), "the buttons can be turned off");
+			check(!done.contains_text('class="hhstop"'), "and stop goes with them");
 			check(!done.contains_text("Play Jingle Bells"), "and nothing is left saying so");
 			check(!done.contains_text("Dreidel"), "neither of them");
 			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");
@@ -131,6 +198,8 @@ void main() {
 				"and Lock in stays gone, for the same reason");
 			check(!done.contains_text('id="hhlyric"'),
 				"but the lyric window goes with the buttons: nothing would fill it");
+			check(!done.contains_text('id="hhringer"'),
+				"and so does the ringer: no button means no tune for him to play");
 		}
 
 		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight

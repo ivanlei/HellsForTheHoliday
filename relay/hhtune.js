@@ -6,14 +6,28 @@
 // hands them over as attributes and this sends a change back to hhtune_do.ash.
 
 (function () {
-	// do, re, mi, fa, sol, in semitones. Both tunes below stay inside it, and
-	// bellsFor will not find bells for one that does not.
+	// do, re, mi, fa, sol, in semitones: the five a tune needs a bell for before
+	// it can be played at all, which is what fixes the key.
 	var SCALE = [0, 2, 4, 5, 7];
 
-	// A tune is bars of [degree, beats], a degree indexing SCALE and -1 a rest,
-	// with beats counted in quarters and bpm in quarters a minute. `pickup` is
-	// the beats in the first bar when a tune starts before the bar does; 0 means
-	// every bar is whole.
+	// A tune is bars of [degree, beats], with beats counted in quarters and bpm
+	// in quarters a minute. `pickup` is the beats in the first bar when a tune
+	// starts before the bar does; 0 means every bar is whole.
+	//
+	// A degree is a signed scale step from the tonic, so 0 is do and 4 is sol,
+	// and -1, -2, -3 are the ti, la and sol BELOW it -- the Jingle Bells verse
+	// needs all three. A REST IS null, NOT -1: a rest written as a number would
+	// collide with those, and collide silently, since a player that treats any
+	// negative as a rest would simply not sound them.
+
+	// A degree in semitones, below the tonic as well as above. Math.floor on a
+	// negative takes the octave down, so -1 is the ti a semitone below do and
+	// -3 the sol a fifth below, rather than anything off the end of the array.
+	var MAJOR = [0, 2, 4, 5, 7, 9, 11];
+	function semitones(d) {
+		var oct = Math.floor(d / 7);
+		return MAJOR[d - oct * 7] + 12 * oct;
+	}
 	//
 	// Jingle Bells (1857) and the dreidel song's tune (1927) are both out of
 	// copyright in the US. Only the notes are here; no words are.
@@ -34,15 +48,70 @@
 	var DREIDEL_BARS = [
 		[[4, 0.5]],
 		[[0, 0.5], [0, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [0, 1], [2, 0.5]],
-		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
+		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [null, 0.5], [1, 0.5]],
 		[[1, 0.5], [1, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
 		[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [2, 1]],
 		[[4, 0.5], [2, 0.5], [4, 0.5], [2, 0.5], [4, 0.5], [2, 1], [2, 0.5]],
-		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [-1, 0.5], [1, 0.5]],
+		[[4, 0.5], [4, 0.5], [3, 0.5], [2, 0.5], [1, 1], [null, 0.5], [1, 0.5]],
 		[[3, 0.5], [1, 0.5], [3, 0.5], [1, 0.5], [3, 0.5], [1, 1], [1, 0.5]],
-		[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [-1, 1]]
+		[[4, 0.5], [3, 0.5], [2, 0.5], [1, 0.5], [0, 1], [null, 1]]
 	];
 	var DREIDEL_BPM = 100, DREIDEL_PICKUP = 0.5;
+
+	// Jingle Bells, held apart from its tunes because two of them use it: the
+	// chorus alone, and the whole song. The verse is from Paul Hardy's setting
+	// of Pierpont's 1857 original, read bar for bar; the chorus was already
+	// here, and the two agree where they overlap.
+	//
+	// THE VERSE IS WHY THE RINGER EXISTS. It reaches down to degrees -2 and -3,
+	// the la and sol below the tonic, which are F3 and E flat 3 here and below
+	// every bell on the altar. It is also the only thing that uses bells 1 and
+	// 7, which sit out the whole chorus.
+	var JINGLE_VERSE_BARS = [
+		[[-3, 1], [2, 1], [1, 1], [0, 1]],
+		[[-3, 3], [-3, 0.5], [-3, 0.5]],
+		[[-3, 1], [2, 1], [1, 1], [0, 1]],
+		[[-2, 4]],
+		[[-2, 1], [3, 1], [2, 1], [1, 1]],
+		[[-1, 3], [null, 0.5], [-1, 0.5]],
+		[[4, 1], [4, 1], [3, 1], [1, 1]],
+		[[2, 3], [null, 0.5], [-3, 0.5]],
+		[[-3, 1], [2, 1], [1, 1], [0, 1]],
+		[[-3, 3], [null, 0.5], [-3, 0.5]],
+		[[-3, 1], [2, 1], [1, 1], [0, 1]],
+		[[-2, 3], [null, 0.5], [-2, 0.5]],
+		[[-2, 1], [3, 1], [2, 1], [1, 1]],
+		[[4, 1], [4, 1], [4, 1], [4, 1]],
+		[[5, 1], [4, 1], [3, 1], [1, 1]],
+		[[0, 2], [4, 2]]
+	];
+	var JINGLE_CHORUS_BARS = [
+		[[2, 1], [2, 1], [2, 2]],
+		[[2, 1], [2, 1], [2, 2]],
+		[[2, 1], [4, 1], [0, 1.5], [1, 0.5]],
+		[[2, 3], [null, 1]],
+		[[3, 1], [3, 1], [3, 1.5], [3, 0.5]],
+		[[3, 1], [2, 1], [2, 1], [2, 0.5], [2, 0.5]],
+		[[2, 1], [1, 1], [1, 1], [2, 1]],
+		[[1, 2], [4, 2]],
+		[[2, 1], [2, 1], [2, 2]],
+		[[2, 1], [2, 1], [2, 2]],
+		[[2, 1], [4, 1], [0, 1.5], [1, 0.5]],
+		[[2, 3], [null, 1]],
+		[[3, 1], [3, 1], [3, 1.5], [3, 0.5]],
+		[[3, 1], [2, 1], [2, 1], [2, 0.5], [2, 0.5]],
+		[[4, 1], [4, 1], [3, 1], [1, 1]],
+		[[0, 3], [null, 1]]
+	];
+	// The verse's phrases take 5, 7, 5, 6, 6, 6, 9 and 6 syllables.
+	var JINGLE_VERSE_LYRICS = 'Dash-ing through the snow, in a one-horse o-pen sleigh, '
+		+ 'o\'er the fields we go, laugh-ing all the way, hey! '
+		+ 'oh, bells on bob-tail ring, and mak-ing spir-its bright, '
+		+ 'oh what fun it is to ride and sing a sleigh-ing song to-night! ';
+	var JINGLE_CHORUS_LYRICS = 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
+		+ 'Oh what fun it is to ride in a one-horse o-pen sleigh, hey! '
+		+ 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
+		+ 'Oh what fun it is to ride in a one-horse o-pen sleigh!';
 
 	var TUNES = [
 		{
@@ -50,28 +119,18 @@
 			label: 'Jingle Bells',
 			bpm: 200,
 			pickup: 0,
-			lyrics: 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
-				+ 'Oh what fun it is to ride in a one-horse o-pen sleigh, hey! '
-				+ 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
-				+ 'Oh what fun it is to ride in a one-horse o-pen sleigh!',
-			bars: [
-				[[2, 1], [2, 1], [2, 2]],
-				[[2, 1], [2, 1], [2, 2]],
-				[[2, 1], [4, 1], [0, 1.5], [1, 0.5]],
-				[[2, 3], [-1, 1]],
-				[[3, 1], [3, 1], [3, 1.5], [3, 0.5]],
-				[[3, 1], [2, 1], [2, 1], [2, 0.5], [2, 0.5]],
-				[[2, 1], [1, 1], [1, 1], [2, 1]],
-				[[1, 2], [4, 2]],
-				[[2, 1], [2, 1], [2, 2]],
-				[[2, 1], [2, 1], [2, 2]],
-				[[2, 1], [4, 1], [0, 1.5], [1, 0.5]],
-				[[2, 3], [-1, 1]],
-				[[3, 1], [3, 1], [3, 1.5], [3, 0.5]],
-				[[3, 1], [2, 1], [2, 1], [2, 0.5], [2, 0.5]],
-				[[4, 1], [4, 1], [3, 1], [1, 1]],
-				[[0, 3], [-1, 1]]
-			]
+			lyrics: JINGLE_CHORUS_LYRICS,
+			bars: JINGLE_CHORUS_BARS
+		},
+		{
+			// The whole song. It shares both halves with the chorus-only tune
+			// rather than repeating them, so the two cannot drift.
+			key: 'jinglewhole',
+			label: 'Jingle Bells (the whole song)',
+			bpm: 200,
+			pickup: 0,
+			lyrics: JINGLE_VERSE_LYRICS + JINGLE_CHORUS_LYRICS,
+			bars: JINGLE_VERSE_BARS.concat(JINGLE_CHORUS_BARS)
 		},
 		{
 			// Eighth notes throughout, so 100 quarters a minute is the same note
@@ -110,19 +169,60 @@
 	var SWING = 820;	// ms, a shade longer than KoL's ring animation
 	var TAIL = 400;		// ms after the last note before the buttons come back
 
+	// The bell the key sits on: the one with do to sol all above it. KoL's
+	// tuning admits exactly one, which is why the tunes are in A flat.
+	function tonicFor(notes) {
+		for (var t = 0; t < notes.length; t++) {
+			var ok = true;
+			for (var d = 0; d < SCALE.length; d++) {
+				if (notes.indexOf(notes[t] + SCALE[d]) < 0) { ok = false; break; }
+			}
+			if (ok) return t;
+		}
+		return -1;
+	}
+
 	// The bells that carry do to sol, as indexes into HB.tuning.notes, or null
 	// if no bell in this tuning has the five above it.
 	function bellsFor(notes) {
-		for (var t = 0; t < notes.length; t++) {
-			var map = [], ok = true;
-			for (var d = 0; d < SCALE.length; d++) {
-				var at = notes.indexOf(notes[t] + SCALE[d]);
-				if (at < 0) { ok = false; break; }
-				map.push(at);
-			}
-			if (ok) return map;
+		var t = tonicFor(notes);
+		if (t < 0) return null;
+		var map = [];
+		for (var d = 0; d < SCALE.length; d++) map.push(notes.indexOf(notes[t] + SCALE[d]));
+		return map;
+	}
+
+	// Who sounds each degree a tune asks for. A degree the tuning has a bell at
+	// is that bell's; one it has no bell at is the ringer's, and he gets them in
+	// pitch order so his lowest bell is his leftmost.
+	//
+	// NOTHING HERE NAMES A PITCH. The split falls out of HB.tuning, so a retuned
+	// choir moves it on its own and the verse still plays.
+	function playersFor(notes, degrees) {
+		var t = tonicFor(notes);
+		if (t < 0) return null;
+		var out = {tonic: notes[t], bells: {}, ringer: []}, i;
+		for (i = 0; i < degrees.length; i++) {
+			var at = notes.indexOf(notes[t] + semitones(degrees[i]));
+			if (at >= 0) out.bells[degrees[i]] = at;
+			else out.ringer.push(degrees[i]);
 		}
-		return null;
+		out.ringer.sort(function (a, b) { return a - b; });
+		return out;
+	}
+
+	// Every degree the tunes use, lowest first.
+	function degreesUsed(tunes) {
+		var seen = {}, out = [], i, b, k;
+		for (i = 0; i < tunes.length; i++) {
+			for (b = 0; b < tunes[i].bars.length; b++) {
+				for (k = 0; k < tunes[i].bars[b].length; k++) {
+					var d = tunes[i].bars[b][k][0];
+					if (d !== null && !seen[d]) { seen[d] = true; out.push(d); }
+				}
+			}
+		}
+		return out.sort(function (a, b2) { return a - b2; });
 	}
 
 	// "jin-gle" -> one word, two notes. The hyphens are the alignment and are
@@ -139,14 +239,15 @@
 	function noteCount(tune) {
 		var n = 0, b, k;
 		for (b = 0; b < tune.bars.length; b++) {
-			for (k = 0; k < tune.bars[b].length; k++) if (tune.bars[b][k][0] >= 0) n++;
+			for (k = 0; k < tune.bars[b].length; k++) if (tune.bars[b][k][0] !== null) n++;
 		}
 		return n;
 	}
 
 	if (typeof module !== 'undefined' && module.exports) {
 		module.exports = {SCALE: SCALE, TUNES: TUNES, bellsFor: bellsFor,
-			wordsOf: wordsOf, noteCount: noteCount};
+			wordsOf: wordsOf, noteCount: noteCount, semitones: semitones,
+			playersFor: playersFor, degreesUsed: degreesUsed};
 		return;
 	}
 
@@ -158,6 +259,7 @@
 		var field = document.getElementById('hbvalue');
 		var stuck = root.getAttribute('data-stuck') === '1';
 		var map = bellsFor(HB.tuning.notes);
+		var players = playersFor(HB.tuning.notes, degreesUsed(TUNES));
 		if (!map) return;
 
 		// A button whose tune this file does not have is taken off the page
@@ -173,7 +275,22 @@
 		});
 		if (!found) return;
 
+		// Served disabled, so it is dead until there is a tune to stop.
+		var stopBtn = box.querySelector('.hhstop');
+		if (stopBtn) stopBtn.onclick = function (e) { e.preventDefault(); stop(); };
+
 		var ctx = null, master = null, out = null, playing = false;
+
+		// A tune schedules its whole length up front -- every oscillator on the
+		// audio clock, every bell swing and word on a timer -- which is what
+		// makes it cheap, and what makes stopping it mean undoing a few hundred
+		// things rather than setting a flag. Both lists exist for that.
+		var voices = [], pending = [];
+		function later(fn, ms) { pending.push(setTimeout(fn, ms)); }
+		function clearPending() {
+			for (var i = 0; i < pending.length; i++) clearTimeout(pending[i]);
+			pending = [];
+		}
 
 		function setting(what) { return box.getAttribute('data-' + what); }
 
@@ -210,9 +327,13 @@
 			out.connect(comp);
 		}
 
-		// KoL's strike(), shortened and raised by the constants above.
-		function strike(i, at, c, keep) {
-			var f = c.pitch * Math.pow(2, (c.notes[i] + c.shift) / 12);
+		// KoL's strike(), shortened and raised by the constants above. It takes a
+		// pitch in semitones off c.pitch rather than a bell, because the ringer's
+		// two notes are on no bell -- and because for a bell the two are the same
+		// number by construction: playersFor only calls a degree a bell's when the
+		// tuning has one at exactly that offset.
+		function strike(semi, at, c, keep) {
+			var f = c.pitch * Math.pow(2, (semi + c.shift) / 12);
 			var bell = ctx.createGain();
 			bell.gain.value = c.volume * LOUD;
 			bell.connect(out);
@@ -228,6 +349,7 @@
 				g.connect(bell);
 				o.start(at);
 				o.stop(end + 0.05);
+				voices.push(o);
 			}
 		}
 
@@ -255,6 +377,52 @@
 				el.classList.remove('hhswing');
 				if (!raised(i)) { el.classList.remove('up'); el.classList.remove('ring'); }
 			}, SWING);
+		}
+
+		// ---- the ringer ----
+		//
+		// The figure beside the altar, who plays the notes that are below every
+		// bell on it. He is drawn to the LEFT because the altar's bells run low to
+		// high left to right and his two are lower than all of them, so the
+		// picture reads in pitch order from one end to the other.
+		//
+		// He is on the page from the start and invisible; .hhhere brings him in.
+		// He is not hidden with the hidden attribute, because display: none would
+		// cancel the transition that walks him on.
+		var ringer = document.getElementById('hhringer');
+		var ringerBells = ringer ? ringer.querySelectorAll('.hhbell') : [];
+		var roff = [], rshow = [];
+
+		// His own ring, the same borrowed animation the altar's bells get. His
+		// bells are ours, so there is no raised/resting case to think about.
+		function ringerSwing(k) {
+			if (!ringerBells[k]) return;
+			flash(ringerBells[k], 'hhswing');
+			clearTimeout(roff[k]);
+			roff[k] = setTimeout(function () {
+				ringerBells[k].classList.remove('hhswing');
+			}, SWING);
+		}
+
+		// He arrives when the tune starts needing him and leaves once his last
+		// note has finished swinging -- in the verse that is bar 13 of 16, so he
+		// walks off while the song carries on without him.
+		function ringerShow(times) {
+			if (!ringer || !times.length) return;
+			ringer.classList.add('hhhere');
+			rshow.push(setTimeout(function () { ringer.classList.remove('hhhere'); },
+				1000 * times[times.length - 1] + SWING + 600));
+		}
+
+		function ringerEnd() {
+			for (var i = 0; i < rshow.length; i++) clearTimeout(rshow[i]);
+			rshow = [];
+			if (!ringer) return;
+			ringer.classList.remove('hhhere');
+			for (var k = 0; k < ringerBells.length; k++) {
+				clearTimeout(roff[k]);
+				ringerBells[k].classList.remove('hhswing');
+			}
 		}
 
 		// KoL's choir strikes its own chord every second and a half, from page
@@ -353,33 +521,102 @@
 		function busy(yes) {
 			playing = yes;
 			for (var i = 0; i < btns.length; i++) btns[i].disabled = yes;
+			// Exactly the opposite of the play buttons: there is something to
+			// stop precisely when there is nothing to start.
+			if (stopBtn) stopBtn.disabled = !yes;
+		}
+
+		// Cut the sound where it stands. The oscillators are all scheduled on the
+		// audio clock, so taking the master gain to zero alone would only mute a
+		// tune that kept running; stopping them alone would click, since each one
+		// is mid-note at a real volume. So: ramp the master down over 40ms, stop
+		// everything behind that, and put the gain back for the next tune.
+		function silence() {
+			if (!ctx) return;
+			var now = ctx.currentTime;
+			master.gain.cancelScheduledValues(now);
+			master.gain.setValueAtTime(master.gain.value, now);
+			master.gain.linearRampToValueAtTime(0, now + 0.04);
+			var dead = voices;
+			voices = [];
+			setTimeout(function () {
+				for (var i = 0; i < dead.length; i++) { try { dead[i].stop(); } catch (e) {} }
+				master.gain.value = muted() ? 0 : 1;
+			}, 60);
+		}
+
+		// Everything on the altar comes down. This is hushEnd's sibling and
+		// differs from it in one way that is the whole point of the button: it
+		// does NOT put back what was raised before the tune started. Stop means
+		// the bells drop onto the table, so what is left is a silent altar.
+		function drop() {
+			for (var i = 0; i < bells.length; i++) {
+				clearTimeout(off[i]);
+				bells[i].classList.remove('hhswing');
+				if (!raised(i)) { bells[i].classList.remove('up'); bells[i].classList.remove('ring'); }
+			}
+			// Anything KoL itself still holds raised comes down through its own
+			// click handler, which is silent on the way down -- only a rise
+			// strikes. A stuck bell cannot move and only shudders when clicked,
+			// so it is left alone, the same rule hush() follows.
+			if (!stuck) {
+				for (var j = 0; j < bells.length; j++) {
+					if (raised(j)) { bells[j].click(); bells[j].classList.remove('ring'); }
+				}
+			}
+			hushed = [];
+		}
+
+		function stop() {
+			if (!playing) return;
+			clearPending();
+			silence();
+			drop();
+			lyricsEnd();
+			ringerEnd();
+			busy(false);
 		}
 
 		function play(tune) {
 			open();
 			if (!ctx || playing) return;
 			master.gain.value = muted() ? 0 : 1;
+			clearPending();
+			voices = [];
 			hush();
 			var keep = setting('notes') === 'full' ? 1 : SHORT;
 			var c = HB.apply(HB.configure({up: []}), twiddles());
 			var beat = 60 / tune.bpm, t0 = ctx.currentTime + LEAD, at = 0, when = [];
+			// when: every note, for the words. mine: the ringer's alone, for when
+			// he comes and goes.
+			var mine = [];
 			for (var b = 0; b < tune.bars.length; b++) {
 				for (var n = 0; n < tune.bars[b].length; n++) {
 					var deg = tune.bars[b][n][0];
-					if (deg >= 0) {
-						strike(map[deg], t0 + at * beat, c, keep);
-						setTimeout(swing.bind(null, map[deg]), 1000 * (LEAD + at * beat));
+					if (deg !== null) {
+						var bell = players.bells[deg];
+						strike(players.tonic + semitones(deg), t0 + at * beat, c, keep);
+						if (bell === undefined) {
+							later(ringerSwing.bind(null, players.ringer.indexOf(deg)),
+								1000 * (LEAD + at * beat));
+							mine.push(LEAD + at * beat);
+						} else {
+							later(swing.bind(null, bell), 1000 * (LEAD + at * beat));
+						}
 						when.push(at * beat);
 					}
 					at += tune.bars[b][n][1];
 				}
 			}
 			lyrics(tune, when);
+			ringerShow(mine);
 			busy(true);
 			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
 			// the tune ends, and hushEnd takes the swing classes off.
-			setTimeout(function () { hushEnd(); lyricsEnd(); busy(false); },
-				1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
+			later(function () {
+				hushEnd(); lyricsEnd(); ringerEnd(); busy(false);
+				voices = [];
+			}, 1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}
 
 		// KoL writes the hash into every form on the page; hhtune_do.ash wants it

@@ -68,12 +68,76 @@ string hhStyle() {
 		+ '#hhtune .hhplay { display: block; margin: 0 auto 6px; font: inherit;'
 		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
 		+ ' background: #a02626; color: #fff; cursor: pointer; }'
-		+ '#hhtune .hhplay:last-child { margin-bottom: 0; }'
 		+ '#hhtune .hhplay:disabled { opacity: 0.55; cursor: default; }'
+		// Stop is the play buttons' opposite number and is sized to match them,
+		// but hollow rather than filled: it is the one button on this strip that
+		// is live only WHILE a tune runs, so it should not read as a fifth thing
+		// to start. It keeps its space when disabled rather than being hidden,
+		// so pressing a tune does not shift the strip under the pointer.
+		+ '#hhtune .hhstop { display: block; margin: 10px auto 0; font: inherit;'
+		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
+		+ ' background: #fff; color: #7a2222; cursor: pointer; }'
+		+ '#hhtune .hhstop:disabled { opacity: 0.4; cursor: default; }'
 		// KoL animates .hbbell.up.ring, so a resting bell handed its own ring
 		// class does not move at all. This is the same animation with no raised
 		// bell required, which is what a bell that rings only for a note wants.
 		+ '#hb .hbbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
+		// The ringer stands OUTSIDE the altar's 500px, to its left, inside #hb so
+		// that KoL's own zoom on a narrow page shrinks him along with it. He is
+		// always drawn and always invisible until a tune needs him: display: none
+		// would cancel the transition that walks him on.
+		//
+		// EVERY NUMBER HERE COMES OFF THE PICTURE, which is 60x100 with the ink
+		// from y=4 to y=93: his hands are at y=61 and his feet at y=93. Drawn
+		// 340 tall he is 204 wide; the 7% of blank below his feet is taken off
+		// the bottom so he stands on the altar's base rather than floating; and
+		// his hands land 109px up, which is where the bells hang from. Change
+		// the height and the rest of these follow from those fractions.
+		// NO mix-blend-mode HERE, and no other property that forces him onto his
+		// own accelerated layer beyond the fade below. His picture is an opaque
+		// white rectangle -- a GIF with no alpha, unlike KoL's PNGs -- and
+		// multiply was tried to drop that white. It made things worse on the
+		// real client: a white box appeared that was NOT in any screenshot of
+		// it. That is the signature of a compositing artifact, the live
+		// compositor showing a layer's opaque backing where a re-render blends
+		// it away, and it means a snapshot cannot see the bug. On a white page
+		// the white needs no dropping anyway.
+		+ '#hhringer { position: absolute; left: -212px; bottom: 0; width: 204px;'
+		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
+		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
+		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
+		// Drawn 3.4 times its own size, the gif's sixteen levels of grey show up
+		// as grain and stair-stepped edges. Blurring under half a source pixel
+		// and pulling the contrast back out rounds the steps and takes the grain
+		// with them, without the thickening that more contrast than this gives
+		// his eyebrows. There is no better source: a KoL custom avatar is 60x100
+		// and that is all of it.
+		+ '#hhringer .hhfig { position: absolute; left: 0; bottom: -24px;'
+		+ ' display: block; width: 204px; height: 340px;'
+		+ ' filter: blur(0.9px) contrast(2.2) url(#hhcut); }'
+		// The bells hang from his hands, at the altar's own full size, and the
+		// lower of the two is in the hand nearer us, so pitch still runs left to
+		// right across the ringer and the altar together. 32px up is his hand
+		// (109) less the bell (77): a bell hangs BELOW the hand holding it.
+		+ '#hhringer .hhbell { position: absolute; bottom: 32px; }'
+		+ '#hhringer .hhbell img { display: block; width: 34px; height: 77px;'
+		+ ' transform-origin: 50% 10%; }'
+		+ '#hhringer .hhbell.hhlow { left: 37px; }'
+		+ '#hhringer .hhbell.hhhigh { left: 146px; }'
+		+ '#hhringer .hhbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
+		// He wants 212px to the left of the altar's 500, which a page narrower
+		// than about 924 has not got, so he shrinks rather than running off the
+		// edge -- zoom, because it scales his offset and his bells along with
+		// him. Each step is the largest that still clears the altar at the width
+		// below it. Below 540 KoL's own zoom on #hb takes over and shrinks him
+		// again along with it.
+		//
+		// HE MUST NEVER BE SLID OVER THE ALTAR to save room. The gif has no
+		// transparency -- it is an opaque white rectangle with a drawing on it --
+		// so anything he overlaps he blanks out, bell 1 included.
+		+ '@media (max-width: 924px) { #hhringer { zoom: 0.58; } }'
+		+ '@media (max-width: 754px) { #hhringer { zoom: 0.4; } }'
+		+ '@media (max-width: 678px) { #hhringer { zoom: 0.28; } }'
 		+ '</style>';
 }
 
@@ -116,6 +180,12 @@ string hhBlock() {
 	out.append(hhButton("jingle", "Jingle Bells"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
 	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
+	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
+	// Disabled in the markup, not by script: the page is served with nothing
+	// playing, so the button is dead until hhtune.js has a tune to stop. If the
+	// script never loads, it stays dead rather than becoming a button that does
+	// nothing when pressed.
+	out.append('<button type="button" class="hhstop" disabled>Stop</button>');
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();
@@ -131,6 +201,66 @@ string hhLyricWindow(string page) {
 	int at = page.index_of('<form method="post" action="choice.php">', hb);
 	if (at < 0) return page;
 	return page.substring(0, at) + '<div id="hhlyric"><div id="hhwords"></div></div>'
+		+ page.substring(at, page.length());
+}
+
+// The ringer goes inside #hb, right after its opening tag, so that he is
+// positioned against the altar's own box and KoL's narrow-page zoom on #hb
+// takes him with it. He adds no .hbbell, so KoL's own querySelectorAll over the
+// bells does not see him and nothing it does changes.
+//
+// His picture is a KoL custom avatar, served from KoL's own image host like
+// every other image on this page, never fetched from the wiki. It is a single
+// still frame -- no graphic control blocks, no loop block -- so there is
+// nothing to time its loading around; it is a plain src.
+//
+// The bells come AFTER him in the markup, because he holds them in front of
+// himself: later siblings paint on top, so this is the stacking order and no
+// z-index is needed to get it.
+string hhRinger(string page) {
+	if (!hhFlag(HH_ON)) return page;
+	int hb = page.index_of('<div id="hb"');
+	if (hb < 0) return page;
+	int at = page.index_of(">", hb);
+	if (at < 0) return page;
+	at = at + 1;
+	string bell = '<img src="/images/otherimages/hellsbell1.png" alt="" />';
+	// THE WHITE HAS TO COME OUT OF THE PICTURE, not be hidden against what is
+	// behind it. His gif carries no alpha channel at all -- 4582 of its 6000
+	// pixels are opaque white -- where KoL's own PNGs here do, which is why the
+	// altar sits on the page and he does not. Blending him against the backdrop
+	// was tried first and was the wrong shape of fix: it only works when the
+	// backdrop is what you guessed, and on the real client it showed a white box
+	// that no screenshot could capture.
+	//
+	// So: turn his brightness into transparency. The matrix takes the luminance
+	// of each pixel and SUBTRACTS it from the alpha the pixel already had, with
+	// the colour flat black: opaque white goes to alpha 0, opaque ink stays at
+	// 1, and every grey between lands at the partial alpha that antialiasing
+	// wanted in the first place.
+	//
+	// The alpha column is 1 and the offset 0, and that is the whole trick. Write
+	// it the obvious way instead -- offset 1, so alpha is one minus luminance --
+	// and everything the source left EMPTY has luminance 0 and comes out alpha
+	// 1, i.e. opaque black: the blur's bleed and the rest of the filter region
+	// turn into a black rectangle around him. Carrying the source alpha through
+	// keeps empty space empty.
+	//
+	// sRGB rather than the linearRGB an SVG filter defaults to, so the greys
+	// come out where the eye expects rather than gamma-shifted.
+	string cut = '<svg width="0" height="0" style="position:absolute">'
+		+ '<filter id="hhcut" color-interpolation-filters="sRGB">'
+		+ '<feColorMatrix type="matrix" values="'
+		+ '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 1 0" />'
+		+ '</filter></svg>';
+	return page.substring(0, at)
+		+ cut
+		+ '<div id="hhringer">'
+		+ '<img class="hhfig" width="204" height="340" alt="a little ringer"'
+		+ ' src="/images/otherimages/customavatars/666.gif" />'
+		+ '<span class="hhbell hhlow">' + bell + '</span>'
+		+ '<span class="hhbell hhhigh">' + bell + '</span>'
+		+ '</div>'
 		+ page.substring(at, page.length());
 }
 
@@ -163,6 +293,7 @@ string hhDecorate(string page) {
 	page = page.replace_string(HH_KOL_LINE, HH_GREETING).to_string();
 	page = page.hhDropLockIn();
 	page = page.hhLyricWindow();
+	page = page.hhRinger();
 	string block = hhBlock();
 	if (block == "") return page;
 	int sound = page.index_of('id="hbsound"');

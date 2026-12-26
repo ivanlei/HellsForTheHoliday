@@ -34,7 +34,7 @@ git checkout https://github.com/<owner>/<repo> main
 For working on it instead, `tools/dev-install.sh` copies the files straight into
 your KoLmafia folder.
 
-## The tunes, and why these two
+## The tunes, and why these
 
 The seven bells are G, A&#9837;, B&#9837;, C, D&#9837;, E&#9837; and F &mdash;
 `HB.tuning` on the page says so, 196 Hz being G3. That is the A&#9837; major
@@ -43,10 +43,15 @@ bell has those five above it, so the key is not a choice anyone made: the tunes
 land on bells 2 to 6, and `relay/hhtune.js` works that out from `HB.tuning` at
 load rather than naming bells, so a retune follows.
 
-Jingle Bells is the chorus twice through. Its verse cannot be played and is not
-in the file: it wants sol and la below the tonic &mdash; E&#9837;3 and F3 &mdash;
-and the lowest bell is G3. Its range is a twelfth, and the choir spans a minor
-seventh.
+Jingle Bells comes two ways. `Play Jingle Bells` is the chorus twice through,
+which fits the bells exactly; `Play Jingle Bells (the whole song)` is the verse
+and then that chorus, and takes about 38 seconds rather than 19. The two share
+one copy of the chorus's bars, so they cannot drift apart.
+
+The verse is the reason the ringer below exists. It spans a major ninth and uses
+nine scale degrees where the choir has seven, wanting sol and la below the tonic
+&mdash; E&#9837;3 and F3 &mdash; when the lowest bell is G3. It is also the only
+thing here that uses bells 1 and 7 at all, which sit out the whole chorus.
 
 The dreidel song fits whole, verse and chorus, inside those same five bells. The
 only thing left off is the third ending of its repeat, which climbs to the
@@ -55,14 +60,136 @@ quarters, so it is written at half the tempo and comes out at the same note
 rate.
 
 Both melodies are long out of copyright in the US &mdash; Jingle Bells was
-published in 1857 and the dreidel song's tune in 1927 &mdash; and only the notes
-are in the file. No words are.
+published in 1857 and the dreidel song's tune in 1927. The verse is read bar for
+bar from Paul Hardy's setting of Pierpont's original, and agrees with the chorus
+that was already here where the two overlap.
+
+A degree is a signed step from the tonic, so 0 is do, 4 is sol, and -1, -2 and
+-3 are the ti, la and sol below it. **A rest is `null`, not a number.** It used
+to be `-1`, which was fine while nothing went below do and became a silent bug
+the moment the verse did: a rest and the ti below the tonic were the same value,
+and a player that rested on anything negative would have dropped a third of the
+verse without a word.
 
 A tune is written in scale degrees and beats, never in bell numbers, and a tune
 whose degrees the tuning cannot carry draws no button at all. The page writes
 one button a tune and the script matches them up by name, which `check.py`
 checks both ways: a button for a tune no script plays is as much a bug as a tune
 no button reaches.
+
+## Stop
+
+A tune is scheduled whole the moment you press play: every note on the audio
+clock, every bell swing and every word on a timer. That is what makes playing
+cheap, and it is also why stopping is not a flag &mdash; there is no loop to
+break out of, so `stop()` has to undo a few hundred already-booked things. It
+keeps two lists for exactly that, `voices` and `pending`, and a tune that adds
+anything scheduled needs to go on one of them or it will outlive the stop.
+
+The sound is cut by ramping the master gain to zero over 40ms and *then*
+stopping the oscillators behind it. Either half alone is wrong: muting leaves
+the tune running under the silence, and stopping a sounding oscillator outright
+clicks.
+
+The bells drop onto the table. `drop()` is `hushEnd()`'s sibling and differs in
+the one way that is the point of the button &mdash; it does **not** put back
+what was raised before the tune, so what Stop leaves behind is a silent altar.
+A stuck bell is left alone, the same rule `hush()` follows.
+
+The button is served `disabled` in the markup rather than switched off by
+script, so it is dead if `hhtune.js` never loads, and it deliberately does not
+wear `hhplay`: `busy()` disables every one of those while a tune runs, which is
+precisely when Stop is wanted.
+
+## The ringer, and the two notes the altar lacks
+
+The verse needs two pitches below every bell, so a figure stands to the left of
+the altar and plays them: E&#9837;3 and F3, on two bells of his own, one hanging
+from each hand. His bells are the altar's own bell art at the altar's own size.
+He is on the left because the altar's bells run low to high left to right and
+his are lower than all of them, so pitch reads one way across the whole picture.
+
+He is not a special case in the player. `playersFor` asks, for each degree any
+tune uses, whether `HB.tuning` has a bell at that offset from the tonic; the
+ones it does not are his. **No pitch is named anywhere**, so a retuned choir
+would move the split on its own, and a choir that grew the two low bells would
+leave him with nothing to do. He takes the same partials, decay and twiddles as
+the altar, so he sounds like part of the choir rather than something beside it.
+
+He comes in as the tune starts needing him and leaves once his last note has
+finished ringing &mdash; in the verse that is bar 13 of 32, so he walks off at
+about 16 seconds and the song carries on without him for another 22.
+
+**Every number in his CSS comes off the picture.** It is 60&times;100 with the
+ink from y=4 to y=93; his hands are at y=61 and his feet at y=93. Drawn 340 tall
+he is 204 wide, the 7% of blank below his feet is taken off the bottom so he
+stands on the altar's base instead of floating, and his hands land 109px up &mdash;
+which is where the bells hang from, a bell's length below. He has to be that big
+for the bells to reach his hands at all: they sit at only a third of his height,
+because the beard takes the torso and the legs are tiny.
+
+Drawn 3.4 times its own size, the gif's sixteen levels of grey show as grain and
+stair-stepped edges, so he carries `filter: blur(0.9px) contrast(2.2)`: blurring
+under half a source pixel rounds the steps and takes the grain with them, and
+the contrast puts the edges back. More contrast than that thickens his eyebrows
+into blobs. There is no better source to use instead &mdash; a KoL custom avatar
+is 60&times;100 and that is all of it.
+
+**His picture has no transparency**, and that is the one thing to know before
+touching how he is drawn. KoL's own art here is PNG with an alpha channel, so
+the altar and the bells sit on whatever is behind them; the custom avatar is a
+GIF with none at all &mdash; 4582 of its 6000 pixels are opaque white &mdash; so
+drawn plainly he is a white rectangle with a drawing on it.
+
+The fix is to take the white *out of the picture*, with the `#hhcut` SVG filter
+at the end of his filter chain. It turns brightness into transparency: the alpha
+of each pixel becomes its own alpha minus its luminance, with the colour flat
+black, so white goes to nothing, ink stays, and the greys between land at the
+partial alpha antialiasing wanted anyway.
+
+Two traps in that filter, both of which were walked into:
+
+- **The alpha column must be 1 and the offset 0.** Written the obvious way
+  instead &mdash; offset 1, alpha "one minus luminance" &mdash; every part of the
+  filter region the source left empty has luminance 0 and so comes out fully
+  opaque, and he gets a black rectangle around him instead of a white one.
+- **`color-interpolation-filters="sRGB"`.** An SVG filter defaults to linearRGB,
+  which shifts every grey.
+
+`mix-blend-mode: multiply` was tried first and is the wrong shape of fix: it
+hides the white against the backdrop rather than removing it, so it only works
+when the backdrop is what you guessed. On the real client it was worse than
+nothing.
+
+**That bug could not be screenshotted**, which is the most useful thing in this
+section. A white box was on screen and absent from every capture of it &mdash;
+the signature of a compositing artifact, where the live compositor shows a
+layer's opaque backing and any re-render blends it away. `WKWebView.takeSnapshot`
+re-renders, so a snapshot tool is blind to it *by construction*, and so is a
+Chromium preview pane. If something looks wrong on the page and keeps
+photographing fine, stop trying to capture it and change the thing that makes a
+separate layer.
+
+He wants 212px to the left of the altar's 500, which a page narrower than about
+924 has not got, so below that he is zoomed down in steps rather than cut off by
+the margin, and below 540 KoL's own zoom on `#hb` shrinks him again along with
+it. **He is never slid over the altar to save room**: the gif has no
+transparency, so he is an opaque white rectangle with a drawing on it, and
+anything he overlaps he blanks out, bell 1 included.
+
+His picture is a KoL custom avatar, served from KoL's own image host like every
+other image on the page, never from the wiki, and is a placeholder: one `src` in
+`relay/holiday.ash`. It is a single still frame &mdash; no graphic control
+blocks, no loop block &mdash; so there is nothing to time its loading around.
+The bells come after him in the markup because he holds them in front of
+himself, which is what later siblings paint like; they swing on KoL's own
+`hbring` animation.
+
+One thing to know before adding bells to the choir: the tonic is found as the
+first bell with do to sol above it, which is sound only because KoL's tuning
+admits exactly one such bell. A choir that also had the ringer's two notes would
+admit a second, five below, and everything would play a fourth low. The tests
+pin both halves of that.
 
 ## How it plays
 

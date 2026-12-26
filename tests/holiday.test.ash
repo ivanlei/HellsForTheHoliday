@@ -113,34 +113,35 @@ void main() {
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Jingle Bells (chorus)</button>'),
 			"a button for Jingle Bells, naming its tune and not a submit");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Play Dreidel, Dreidel, Dreidel</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Dreidel, Dreidel, Dreidel</button>'),
 			"and one for the dreidel song");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Play Gamba, Gamba, Gamba</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Gamba, Gamba, Gamba</button>'),
 			"and one for the gamba spoof");
-		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Play Jingle Bells (the whole song)</button>'),
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Jingle Bells (Feat. Uncle Crimbo)</button>'),
 			"and one for the whole song, verse and all");
-		check(occurrences(done, 'class="hhplay"') == 4, "four buttons, no more");
-		// Stop is NOT one of the play buttons, and that is load-bearing: busy()
-		// disables every .hhplay while a tune runs, so a Stop wearing that class
-		// would switch itself off at the moment it became useful.
-		check(done.contains_text('<button type="button" class="hhstop" disabled>Stop</button>'),
-			"a stop button, served dead because nothing is playing yet");
-		check(occurrences(done, 'class="hhstop"') == 1, "one of it");
-		check(done.index_of('class="hhstop"') > done.index_of('data-tune="jinglewhole"'),
-			"after the tunes it stops");
-		check(done.contains_text("#hhtune .hhstop:disabled { opacity: 0.4;"),
-			"dimmed rather than hidden, so the strip does not shift when pressed");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gambauncle">Gamba, Gamba, Gamba (Uncle P Remix)</button>'),
+			"and one for the second gamba spoof");
+		check(occurrences(done, 'class="hhplay"') == 5, "five buttons, no more");
+		// There is no stop button of its own: the playing tune's own button turns
+		// into it, so the page is served with the five it already has and the
+		// word Stop appears only once a tune is running.
+		check(!done.contains_text('class="hhstop"'), "no separate stop button");
+		check(!done.contains_text(">Stop<"), "and no Stop on the page until one is playing");
+		check(done.contains_text("#hhtune .hhplay.hhstopping { background: #fff;"),
+			"the playing button turns hollow while it is the stop button");
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
-		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"')
+		// Each song above its own spoofs and longer forms.
+		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="jinglewhole"')
+				&& done.index_of('data-tune="jinglewhole"') < done.index_of('data-tune="dreidel"')
 				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"')
-				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="jinglewhole"'),
-			"and one button above the next, in the order the tunes are written");
+				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="gambauncle"'),
+			"and one button above the next, each song above its own spoofs and longer forms");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");
 		check(done.contains_text('data-what="notes" data-one="short" data-two="full"'),
@@ -154,6 +155,15 @@ void main() {
 		check(done.contains_text(".hbbell.hhswing img"),
 			"a resting bell can swing, which KoL's own rule does not reach");
 		check(done.contains_text("#hhtune .hhplay {"), "the buttons are ours, not KoL's grey");
+		// appearance:none in BOTH spellings is what keeps Safari from drawing its
+		// own rounded pill and ignoring the rest; a border alone loses to it.
+		check(done.contains_text("-webkit-appearance: none; appearance: none;"),
+			"square like KoL's own, not the platform's pill");
+		check(done.contains_text("border: 2px solid #000;")
+				&& done.contains_text("border-radius: 0; -webkit-border-radius: 0;"),
+			"a 2px black box with no rounding, which is KoL's own button shape");
+		check(done.contains_text("background: #a02626; color: #fff;"),
+			"in our red with white text rather than KoL's white with black");
 
 		// WHERE THE ROW GOES. Below KoL's own three buttons, and above nothing
 		// else, since this page adds nothing else.
@@ -183,12 +193,12 @@ void main() {
 			check(occurrences(done, 'class="hhopt"') == 1, "a setting turned off is not drawn");
 			check(!done.contains_text('data-what="notes"'), "and it is the notes that went");
 			check(done.contains_text("<b>lift</b>"), "the one left says where it stands");
-			check(occurrences(done, 'class="hhplay"') == 4, "the buttons stay either way");
+			check(occurrences(done, 'class="hhplay"') == 5, "the buttons stay either way");
 
 			set_property(HH_ON, "false");
 			done = page.hhDecorate();
 			check(!done.contains_text('class="hhplay"'), "the buttons can be turned off");
-			check(!done.contains_text('class="hhstop"'), "and stop goes with them");
+
 			check(!done.contains_text("Play Jingle Bells"), "and nothing is left saying so");
 			check(!done.contains_text("Dreidel"), "neither of them");
 			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");

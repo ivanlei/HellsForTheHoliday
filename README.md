@@ -8,7 +8,13 @@ It costs nothing. All of the choir's sound is made in the browser, so a button
 spends no turn, posts nothing, and works while the bells are stuck.
 
 ```
-[ Play Jingle Bells ] [ Play Dreidel, Dreidel, Dreidel ]   notes: short   bells: swing
+notes: short   bells: swing
+
+          [ Jingle Bells (chorus)              ]
+          [ Jingle Bells (Feat. Uncle Crimbo)  ]
+          [ Dreidel, Dreidel, Dreidel          ]
+          [ Gamba, Gamba, Gamba                ]
+          [ Gamba, Gamba, Gamba (Uncle P Remix)]
 ```
 
 This adds the buttons and nothing else: it does not read, name or change the
@@ -43,9 +49,11 @@ bell has those five above it, so the key is not a choice anyone made: the tunes
 land on bells 2 to 6, and `relay/hhtune.js` works that out from `HB.tuning` at
 load rather than naming bells, so a retune follows.
 
-Jingle Bells comes two ways. `Play Jingle Bells` is the chorus twice through,
-which fits the bells exactly; `Play Jingle Bells (the whole song)` is the verse
-and then that chorus, and takes about 38 seconds rather than 19. The two share
+Jingle Bells comes two ways. `Jingle Bells (chorus)` is the chorus twice
+through, which fits the bells exactly; `Jingle Bells (Feat. Uncle Crimbo)` is
+the verse and then that chorus, and takes about 38 seconds rather than 19. It
+is named for the ringer, since the verse is the only thing on the page that
+needs him. The two share
 one copy of the chorus's bars, so they cannot drift apart.
 
 The verse is the reason the ringer below exists. It spans a major ninth and uses
@@ -96,10 +104,16 @@ the one way that is the point of the button &mdash; it does **not** put back
 what was raised before the tune, so what Stop leaves behind is a silent altar.
 A stuck bell is left alone, the same rule `hush()` follows.
 
-The button is served `disabled` in the markup rather than switched off by
-script, so it is dead if `hhtune.js` never loads, and it deliberately does not
-wear `hhplay`: `busy()` disables every one of those while a tune runs, which is
-precisely when Stop is wanted.
+**There is no Stop button of its own.** The playing tune's own button becomes
+it: it turns hollow, its label is swapped for "Stop", and every other button
+goes dead, so the only button that can be pressed on the strip is the one that
+started the tune. `busy(yes, active)` does the whole of that, and called with no
+active at all -- which is how the end of a tune calls it -- it puts every label
+back.
+
+That is why the labels are captured into `labels` when the buttons are wired
+rather than read off the markup later: by the time a tune ends, the playing
+button's own text says "Stop".
 
 ## The ringer, and the two notes the altar lacks
 
@@ -242,10 +256,31 @@ of time with every word.
 note with different words, so it takes `DREIDEL_BARS` rather than a copy of it:
 the two cannot drift apart, and a correction to the notes reaches both.
 `tests/hhtune.test.js` pins that it is the same array, the same tempo and the
-same pickup, and that the words differ. Adding another spoof is a fourth entry
-in `TUNES` with the same `bars:` and a button for it in `relay/holiday.ash` --
-`check.py` fails if a button names a tune that does not exist, or a tune has no
-button.
+same pickup, and that the words differ. "Gamba, Gamba, Gamba (Uncle P Remix)" is
+a second set of words on those same notes, which is what the hoisted array was
+for. Adding another spoof is one more entry in `TUNES` with the same `bars:`
+and a button for it in `relay/holiday.ash` -- `check.py` fails if a button names
+a tune that does not exist, or a tune has no button.
+
+**Write the words to the melody, not to the page.** Every tune is checked for a
+syllable per note and no note spare, so a line that scans in your head and not
+in the song fails the suite by name and says how far out it is. The dreidel
+melody wants 7, 6, 7, 6 syllables a line, twice over, for 52 in all; the
+hyphen is the whole of the notation, and `A-bue-la's` is three of them.
+
+**The buttons are KoL's own shape**, taken from the game's `styles.css` rather
+than from a screenshot: a square 2px black box in bold, pressed by the
+background going darker. Only the colours are ours, red with white text.
+`appearance: none` is the load-bearing line and needs both spellings &mdash;
+without it Safari draws the platform's rounded pill and ignores most of the
+rest, which is a hairline lozenge among the game's chunky squares. A border
+alone loses to the native shape.
+
+The buttons are ordered so each song sits above its own spoofs and longer
+forms: the two Jingle Bells together, then the dreidel song with the two gambas
+under it. That order is in `relay/holiday.ash` and pinned in
+`tests/holiday.test.ash`; it is deliberately NOT the order `TUNES` is written
+in, so do not "fix" one to match the other.
 
 How it moves: the strip of words is what slides, not the words. Each word gets
 one transform, written as a CSS transition whose delay is the time the word

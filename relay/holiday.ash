@@ -74,6 +74,24 @@ string hhStyle() {
 		// class does not move at all. This is the same animation with no raised
 		// bell required, which is what a bell that rings only for a note wants.
 		+ '#hb .hbbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
+		// The ringer stands OUTSIDE the altar's 500px, to its left, inside #hb so
+		// that KoL's own zoom on a narrow page shrinks him along with it. He is
+		// always drawn and always invisible until a tune needs him: display: none
+		// would cancel the transition that walks him on.
+		+ '#hhringer { position: absolute; left: -92px; bottom: 0; width: 84px;'
+		+ ' height: 200px; opacity: 0; transform: translateX(-20px);'
+		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
+		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
+		+ '#hhringer .hhfig { position: absolute; left: 12px; bottom: 0; display: block; }'
+		// His bells hang above him, the way the altar's hang above it, and the
+		// lower of the two is on the left, so pitch still runs left to right
+		// across the ringer and the altar together.
+		+ '#hhringer .hhbell { position: absolute; bottom: 104px; }'
+		+ '#hhringer .hhbell img { display: block; width: 17px; height: 39px;'
+		+ ' transform-origin: 50% 10%; }'
+		+ '#hhringer .hhbell.hhlow { left: 8px; }'
+		+ '#hhringer .hhbell.hhhigh { left: 42px; }'
+		+ '#hhringer .hhbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
 		+ '</style>';
 }
 
@@ -116,6 +134,7 @@ string hhBlock() {
 	out.append(hhButton("jingle", "Jingle Bells"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
 	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
+	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();
@@ -131,6 +150,33 @@ string hhLyricWindow(string page) {
 	int at = page.index_of('<form method="post" action="choice.php">', hb);
 	if (at < 0) return page;
 	return page.substring(0, at) + '<div id="hhlyric"><div id="hhwords"></div></div>'
+		+ page.substring(at, page.length());
+}
+
+// The ringer goes inside #hb, right after its opening tag, so that he is
+// positioned against the altar's own box and KoL's narrow-page zoom on #hb
+// takes him with it. He adds no .hbbell, so KoL's own querySelectorAll over the
+// bells does not see him and nothing it does changes.
+//
+// His gif's address is in data-src, not src: it animates once through and has
+// no loop block, so hhtune.js sets src as he walks on and the frames play then
+// rather than to nobody while he is invisible at page load. It is KoL's own
+// image, served from KoL, not fetched from anywhere else.
+string hhRinger(string page) {
+	if (!hhFlag(HH_ON)) return page;
+	int hb = page.index_of('<div id="hb"');
+	if (hb < 0) return page;
+	int at = page.index_of(">", hb);
+	if (at < 0) return page;
+	at = at + 1;
+	string bell = '<img src="/images/otherimages/hellsbell1.png" alt="" />';
+	return page.substring(0, at)
+		+ '<div id="hhringer">'
+		+ '<span class="hhbell hhlow">' + bell + '</span>'
+		+ '<span class="hhbell hhhigh">' + bell + '</span>'
+		+ '<img class="hhfig" width="60" height="100" alt="a little ringer"'
+		+ ' data-src="/images/otherimages/customavatars/666.gif" />'
+		+ '</div>'
 		+ page.substring(at, page.length());
 }
 
@@ -163,6 +209,7 @@ string hhDecorate(string page) {
 	page = page.replace_string(HH_KOL_LINE, HH_GREETING).to_string();
 	page = page.hhDropLockIn();
 	page = page.hhLyricWindow();
+	page = page.hhRinger();
 	string block = hhBlock();
 	if (block == "") return page;
 	int sound = page.index_of('id="hbsound"');

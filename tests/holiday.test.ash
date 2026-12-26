@@ -58,6 +58,32 @@ void main() {
 			"and above KoL's forms, so it sits right under it");
 		check(done.index_of('id="hhlyric"') < done.index_of('id="hhtune"'),
 			"with the buttons below it");
+		// THE RINGER. He plays the two notes that are below every bell on the
+		// altar, which is the only reason the Jingle Bells verse can be played
+		// at all.
+		check(done.contains_text('<div id="hhringer">'), "the ringer is on the page");
+		check(done.index_of('id="hb"') < done.index_of('id="hhringer"')
+				&& done.index_of('id="hhringer"') < done.index_of('class="hbbell"'),
+			"inside the altar's own box, before its bells: KoL's zoom takes him with it");
+		// The class is in the stylesheet, naturally; what matters is that the div
+		// is not wearing it.
+		check(done.contains_text('<div id="hhringer"><span'), "and invisible until a tune needs him");
+		check(done.contains_text("#hhringer.hhhere { opacity: 1;"),
+			"which is the class hhtune.js adds to walk him on");
+		check(occurrences(done, 'class="hhbell') == 2, "he carries two bells, one a note");
+		check(done.index_of('class="hhbell hhlow"') < done.index_of('class="hhbell hhhigh"'),
+			"the lower on the left, so pitch runs one way across him and the altar");
+		check(done.contains_text('data-src="/images/otherimages/customavatars/666.gif"'),
+			"his picture is KoL's own, served from KoL");
+		// A leading space, because data-src="..." has src="..." inside it.
+		check(!done.contains_text(' src="/images/otherimages/customavatars/666.gif"'),
+			"and in data-src, so the gif's one run through plays as he walks on");
+		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
+		check(occurrences(done, "hellsbell1.png") == 3,
+			"his bells are the altar's own art: bell 1 on the altar, and his two");
+		check(done.contains_text("#hhringer { position: absolute; left: -92px;"),
+			"he stands outside the altar, to its left, below all seven bells in pitch");
+
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
@@ -66,14 +92,17 @@ void main() {
 			"and one for the dreidel song");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Play Gamba, Gamba, Gamba</button>'),
 			"and one for the gamba spoof");
-		check(occurrences(done, 'class="hhplay"') == 3, "three buttons, no more");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Play Jingle Bells (the whole song)</button>'),
+			"and one for the whole song, verse and all");
+		check(occurrences(done, 'class="hhplay"') == 4, "four buttons, no more");
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
 		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"')
-				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"'),
+				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"')
+				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="jinglewhole"'),
 			"and one button above the next, in the order the tunes are written");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");
@@ -117,7 +146,7 @@ void main() {
 			check(occurrences(done, 'class="hhopt"') == 1, "a setting turned off is not drawn");
 			check(!done.contains_text('data-what="notes"'), "and it is the notes that went");
 			check(done.contains_text("<b>lift</b>"), "the one left says where it stands");
-			check(occurrences(done, 'class="hhplay"') == 2, "the buttons stay either way");
+			check(occurrences(done, 'class="hhplay"') == 4, "the buttons stay either way");
 
 			set_property(HH_ON, "false");
 			done = page.hhDecorate();
@@ -131,6 +160,8 @@ void main() {
 				"and Lock in stays gone, for the same reason");
 			check(!done.contains_text('id="hhlyric"'),
 				"but the lyric window goes with the buttons: nothing would fill it");
+			check(!done.contains_text('id="hhringer"'),
+				"and so does the ringer: no button means no tune for him to play");
 		}
 
 		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight

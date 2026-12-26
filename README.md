@@ -24,21 +24,65 @@ arrangement, and it never submits one.
 
 [Ezandora's Choice-Override](https://github.com/Ezandora/Choice-Override), which
 is what runs a `relay/choice.<number>.ash` at all. It is named in
-`dependencies.txt`, so KoLmafia's own `git checkout` installs it for you.
+`dependencies.txt`, and KoLmafia installs a project's dependencies as part of
+checking it out, so you do not have to fetch it yourself &mdash; unless you have
+turned `gitInstallDependencies` off, in which case install it the same way as
+this.
 
-Only one override can exist per choice number, so this replaces any other
-`relay/choice.1643.ash` you have installed.
+Only one override can exist per choice number, since Choice-Override finds it by
+filename, so this replaces any other `relay/choice.1643.ash` you have installed.
 
 ## Installing
 
 In KoLmafia's gCLI:
 
 ```
-git checkout https://github.com/<owner>/<repo> main
+git checkout ivanlei/HellsForTheHoliday
 ```
 
-For working on it instead, `tools/dev-install.sh` copies the files straight into
-your KoLmafia folder.
+That is the whole command. `git checkout` wraps `https://github.com/` and `.git`
+around any argument with no `:` in it, so the short form *is* the full URL, and
+it clones the default branch one commit deep. What reaches your KoLmafia folder
+is the four files in `relay/` and nothing else: the tests, the fixture and this
+file stay in `git/` and are never copied out.
+
+**Do not add a branch name.** `git checkout ivanlei/HellsForTheHoliday main` is
+accepted, and it is a trap. KoLmafia appends the branch to the project's folder
+name, so what you get is a *second* project &mdash;
+`ivanlei-HellsForTheHoliday-main` beside `ivanlei-HellsForTheHoliday` &mdash;
+and the two then claim the same four relay files. KoLmafia prints a `Conflict:`
+line for each and settles it by the `gitConflictPriority` preference, which is
+empty unless you have set it; with no winner it syncs both, so what you are
+running is whichever went last. The short form already gets you `main`, since
+that is the default branch.
+
+A checkout is a copy, not a subscription: it stays at the commit it cloned until
+you ask for a newer one. That is the usual reason the page on screen is not the
+page described here.
+
+```
+git update ivanlei-HellsForTheHoliday
+```
+
+Any unambiguous substring works, so `git update hells` is the same command.
+`git list` prints what you have installed, and `git delete <project>` removes
+the checkout *and* the files it put in your relay folder.
+
+### Working on it instead
+
+`tools/dev-install.sh` copies `relay/*` into your KoLmafia folder directly, with
+`tests/*.ash` into `scripts/` and the fixture into `data/` so the ASH test has a
+real page to render, and prints a line per file saying whether it was added,
+replaced, or already identical. Nothing needs restarting either way &mdash;
+KoLmafia reads a relay script afresh on every request, so a copied file is live
+on the next page load.
+
+It writes the same paths a checkout does, and neither knows about the other. If
+you have both, the thing to know is that `git update` copies out **only the
+files that changed in the new commits**. It will not cleanly replace your
+working copy; it replaces the files that happened to move and leaves yours in
+place for the rest, which is how you end up running half of each. `git delete`
+is the clean way back to a published copy.
 
 ## The tunes, and why these
 

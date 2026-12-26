@@ -278,20 +278,27 @@
 
 		// A button whose tune this file does not have is taken off the page
 		// rather than left there doing nothing.
-		var btns = [], found = false;
+		// A button plays its tune, and WHILE that tune runs it is the stop
+		// button: the other buttons go dead, so the only one that can be pressed
+		// is the one that started it. Its own label is kept to be put back.
+		var btns = [], labels = [], found = false;
 		[].forEach.call(box.querySelectorAll('.hhplay'), function (el) {
 			var want = el.getAttribute('data-tune'), tune = null;
 			for (var i = 0; i < TUNES.length; i++) if (TUNES[i].key === want) tune = TUNES[i];
 			if (!tune) { el.parentNode.removeChild(el); return; }
 			found = true;
 			btns.push(el);
-			el.onclick = function (e) { e.preventDefault(); play(tune); };
+			labels.push(el.textContent);
+			el.onclick = function (e) { e.preventDefault(); if (playing) stop(); else play(tune); };
 		});
 		if (!found) return;
 
-		// Served disabled, so it is dead until there is a tune to stop.
-		var stopBtn = box.querySelector('.hhstop');
-		if (stopBtn) stopBtn.onclick = function (e) { e.preventDefault(); stop(); };
+		function indexOf(tune) {
+			for (var i = 0; i < btns.length; i++) {
+				if (btns[i].getAttribute('data-tune') === tune.key) return i;
+			}
+			return -1;
+		}
 
 		var ctx = null, master = null, out = null, playing = false;
 
@@ -532,12 +539,18 @@
 			}
 		}
 
-		function busy(yes) {
+		// active is the button whose tune is running; it stays live and becomes
+		// Stop, and every other button goes dead. Called with no active at all
+		// when the tune ends, which puts every label back.
+		function busy(yes, active) {
 			playing = yes;
-			for (var i = 0; i < btns.length; i++) btns[i].disabled = yes;
-			// Exactly the opposite of the play buttons: there is something to
-			// stop precisely when there is nothing to start.
-			if (stopBtn) stopBtn.disabled = !yes;
+			for (var i = 0; i < btns.length; i++) {
+				var mine = yes && i === active;
+				btns[i].disabled = yes && !mine;
+				btns[i].textContent = mine ? 'Stop' : labels[i];
+				if (mine) btns[i].classList.add('hhstopping');
+				else btns[i].classList.remove('hhstopping');
+			}
 		}
 
 		// Cut the sound where it stands. The oscillators are all scheduled on the
@@ -624,7 +637,7 @@
 			}
 			lyrics(tune, when);
 			ringerShow(mine);
-			busy(true);
+			busy(true, indexOf(tune));
 			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
 			// the tune ends, and hushEnd takes the swing classes off.
 			later(function () {

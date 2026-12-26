@@ -124,16 +124,13 @@ void main() {
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="gambauncle">Play Gamba, Gamba (the Uncle P version)</button>'),
 			"and one for the second gamba spoof");
 		check(occurrences(done, 'class="hhplay"') == 5, "five buttons, no more");
-		// Stop is NOT one of the play buttons, and that is load-bearing: busy()
-		// disables every .hhplay while a tune runs, so a Stop wearing that class
-		// would switch itself off at the moment it became useful.
-		check(done.contains_text('<button type="button" class="hhstop" disabled>Stop</button>'),
-			"a stop button, served dead because nothing is playing yet");
-		check(occurrences(done, 'class="hhstop"') == 1, "one of it");
-		check(done.index_of('class="hhstop"') > done.index_of('data-tune="gambauncle"'),
-			"after the tunes it stops");
-		check(done.contains_text("#hhtune .hhstop:disabled { opacity: 0.4;"),
-			"dimmed rather than hidden, so the strip does not shift when pressed");
+		// There is no stop button of its own: the playing tune's own button turns
+		// into it, so the page is served with the five it already has and the
+		// word Stop appears only once a tune is running.
+		check(!done.contains_text('class="hhstop"'), "no separate stop button");
+		check(!done.contains_text(">Stop<"), "and no Stop on the page until one is playing");
+		check(done.contains_text("#hhtune .hhplay.hhstopping { background: #fff;"),
+			"the playing button turns hollow while it is the stop button");
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
@@ -192,7 +189,7 @@ void main() {
 			set_property(HH_ON, "false");
 			done = page.hhDecorate();
 			check(!done.contains_text('class="hhplay"'), "the buttons can be turned off");
-			check(!done.contains_text('class="hhstop"'), "and stop goes with them");
+
 			check(!done.contains_text("Play Jingle Bells"), "and nothing is left saying so");
 			check(!done.contains_text("Dreidel"), "neither of them");
 			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");

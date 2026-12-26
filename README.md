@@ -96,10 +96,16 @@ the one way that is the point of the button &mdash; it does **not** put back
 what was raised before the tune, so what Stop leaves behind is a silent altar.
 A stuck bell is left alone, the same rule `hush()` follows.
 
-The button is served `disabled` in the markup rather than switched off by
-script, so it is dead if `hhtune.js` never loads, and it deliberately does not
-wear `hhplay`: `busy()` disables every one of those while a tune runs, which is
-precisely when Stop is wanted.
+**There is no Stop button of its own.** The playing tune's own button becomes
+it: it turns hollow, its label is swapped for "Stop", and every other button
+goes dead, so the only button that can be pressed on the strip is the one that
+started the tune. `busy(yes, active)` does the whole of that, and called with no
+active at all -- which is how the end of a tune calls it -- it puts every label
+back.
+
+That is why the labels are captured into `labels` when the buttons are wired
+rather than read off the markup later: by the time a tune ends, the playing
+button's own text says "Stop".
 
 ## The ringer, and the two notes the altar lacks
 

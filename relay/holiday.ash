@@ -1,0 +1,111 @@
+// The Hell's Bell Choir's seven bells are a real scale, and all of the choir's
+// sound is made in the browser. So a tune can be played on them for nothing: no
+// turn is spent, nothing is posted, and it works while the bells are stuck.
+//
+// This file writes the row of buttons and the two settings beside them. The
+// tunes themselves, and the player that rings them, are in hhtune.js.
+
+string HH_TUNE_FILE = "hhtune.js";
+
+// The settings. None begins with an underscore: they outlive rollover.
+string HH_ON = "hellsHolidayButtons";
+string HH_NOTES = "hellsHolidayNotes";
+string HH_MOTION = "hellsHolidayMotion";
+string HH_SHOW_NOTES = "hellsHolidayShowNotes";
+string HH_SHOW_MOTION = "hellsHolidayShowMotion";
+
+// A setting nobody has set yet, which is every setting the first time.
+boolean hhFlag(string name) {
+	string said = get_property(name);
+	return said == "" || said == "true";
+}
+
+// One of two words, the first of them unless the second is set exactly.
+string hhWord(string name, string first, string second) {
+	return get_property(name) == second ? second : first;
+}
+
+// WHAT THE BROWSER MAY SET, AND NOTHING ELSE. An endpoint that took a
+// preference name and a value would let any page open in the relay write any
+// preference, so the names and the words are both listed here.
+boolean hhSet(string what, string value) {
+	if (what == "notes" && (value == "short" || value == "full")) {
+		set_property(HH_NOTES, value);
+		return true;
+	}
+	if (what == "motion" && (value == "swing" || value == "lift")) {
+		set_property(HH_MOTION, value);
+		return true;
+	}
+	return false;
+}
+
+string hhStyle() {
+	return '<style>'
+		+ '#hhtune { margin: 10px auto 14px; text-align: center; }'
+		// KoL's own buttons on this page are grey; these are ours.
+		+ '#hhtune .hhplay { font: inherit; padding: 3px 12px; border: 1px solid #7a2222;'
+		+ ' border-radius: 5px; background: #a02626; color: #fff; cursor: pointer; }'
+		+ '#hhtune .hhplay:disabled { opacity: 0.55; cursor: default; }'
+		+ '#hhtune .hhplay + .hhplay { margin-left: 8px; }'
+		+ '#hhtune .hhopt { margin-left: 14px; font-size: 0.9em; }'
+		// KoL animates .hbbell.up.ring, so a resting bell handed its own ring
+		// class does not move at all. This is the same animation with no raised
+		// bell required, which is what a bell that rings only for a note wants.
+		+ '#hb .hbbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
+		+ '</style>';
+}
+
+// A button for one tune. The key is the script's, and a button naming a tune
+// the script does not have is taken off the page rather than left doing
+// nothing; the checker makes sure the two sides agree before that can happen.
+string hhButton(string key, string label) {
+	return '<button type="button" class="hhplay" data-tune="' + key + '">Play ' + label + '</button>';
+}
+
+// One of the two settings as a link that swaps it, for the script to bind.
+string hhOption(string what, string label, string now, string first, string second) {
+	return '<a href="#" class="hhopt" data-what="' + what + '" data-one="' + first
+		+ '" data-two="' + second + '">' + label + ': <b>' + now + '</b></a>';
+}
+
+// A button a tune, the two settings beside them, and the script behind all of
+// it. The row is hidden until the script has loaded and found the notes in
+// KoL's tuning, so a script that never arrives leaves no dead buttons. The
+// version is the file's length, so a changed script is not served from the
+// cache. The settings are attributes rather than text the script would have to
+// read back out of the links.
+string hhBlock() {
+	if (!hhFlag(HH_ON)) return "";
+	string notes = hhWord(HH_NOTES, "short", "full");
+	string motion = hhWord(HH_MOTION, "swing", "lift");
+	buffer out;
+	out.append(hhStyle());
+	out.append('<p id="hhtune" hidden data-notes="' + notes + '" data-motion="' + motion + '">');
+	out.append(hhButton("jingle", "Jingle Bells"));
+	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
+	if (hhFlag(HH_SHOW_NOTES)) {
+		out.append(hhOption("notes", "notes", notes, "short", "full"));
+	}
+	if (hhFlag(HH_SHOW_MOTION)) {
+		out.append(hhOption("motion", "bells", motion, "swing", "lift"));
+	}
+	out.append('</p>');
+	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
+	return out.to_string();
+}
+
+// The row goes below KoL's own buttons: after the centred section that ends
+// with the sound link. A page with no bells on it is handed back untouched,
+// since there is nothing on it to ring.
+string hhDecorate(string page) {
+	if (!page.contains_text('id="hbvalue"')) return page;
+	string block = hhBlock();
+	if (block == "") return page;
+	int sound = page.index_of('id="hbsound"');
+	if (sound < 0) return page;
+	int at = page.index_of("</center>", sound);
+	if (at < 0) return page;
+	at = at + 9;
+	return page.substring(0, at) + block + page.substring(at, page.length());
+}

@@ -1,0 +1,143 @@
+# Hells for the Holiday
+
+A relay override for Kingdom of Loathing's **Hell's Bell Choir** that adds a
+row of buttons under the altar, one a holiday tune, and rings the tune on the
+bells.
+
+It costs nothing. All of the choir's sound is made in the browser, so a button
+spends no turn, posts nothing, and works while the bells are stuck.
+
+```
+[ Play Jingle Bells ] [ Play Dreidel, Dreidel, Dreidel ]   notes: short   bells: swing
+```
+
+This adds the buttons and nothing else: it does not read, name or change the
+arrangement, and it never submits one.
+
+## What it needs
+
+[Ezandora's Choice-Override](https://github.com/Ezandora/Choice-Override), which
+is what runs a `relay/choice.<number>.ash` at all. It is named in
+`dependencies.txt`, so KoLmafia's own `git checkout` installs it for you.
+
+Only one override can exist per choice number, so this replaces any other
+`relay/choice.1643.ash` you have installed.
+
+## Installing
+
+In KoLmafia's gCLI:
+
+```
+git checkout https://github.com/<owner>/<repo> main
+```
+
+For working on it instead, `tools/dev-install.sh` copies the files straight into
+your KoLmafia folder.
+
+## The tunes, and why these two
+
+The seven bells are G, A&#9837;, B&#9837;, C, D&#9837;, E&#9837; and F &mdash;
+`HB.tuning` on the page says so, 196 Hz being G3. That is the A&#9837; major
+scale with the G below it, and a tune needs five notes, do to sol. Exactly one
+bell has those five above it, so the key is not a choice anyone made: the tunes
+land on bells 2 to 6, and `relay/hhtune.js` works that out from `HB.tuning` at
+load rather than naming bells, so a retune follows.
+
+Jingle Bells is the chorus twice through. Its verse cannot be played and is not
+in the file: it wants sol and la below the tonic &mdash; E&#9837;3 and F3 &mdash;
+and the lowest bell is G3. Its range is a twelfth, and the choir spans a minor
+seventh.
+
+The dreidel song fits whole, verse and chorus, inside those same five bells. The
+only thing left off is the third ending of its repeat, which climbs to the
+octave above do and so is out of reach. Its notes are eighths rather than
+quarters, so it is written at half the tempo and comes out at the same note
+rate.
+
+Both melodies are long out of copyright in the US &mdash; Jingle Bells was
+published in 1857 and the dreidel song's tune in 1927 &mdash; and only the notes
+are in the file. No words are.
+
+A tune is written in scale degrees and beats, never in bell numbers, and a tune
+whose degrees the tuning cannot carry draws no button at all. The page writes
+one button a tune and the script matches them up by name, which `check.py`
+checks both ways: a button for a tune no script plays is as much a bug as a tune
+no button reaches.
+
+## How it plays
+
+The player is its own Web Audio voice rather than a run of clicks on KoL's
+bells: a click on a raised bell makes no sound, a click on a resting one moves
+what `Lock in` would submit, and when the bells are stuck a click makes no sound
+at all.
+
+It takes the tuning, partials, decay and twiddles from the page's own `HB`, so
+it sounds like the choir and follows the eighteen altar knobs. It mixes above
+the choir's own chord, which goes on chiming underneath. KoL's mute silences it,
+and the bells still move.
+
+## The two settings, and the five preferences
+
+Beside the buttons are two settings, each a word you click to swap:
+
+- **notes** &mdash; `short` keeps about a third of the choir's 3.5 s tail, so
+  that at a note every 0.3 s the melody is legible rather than ten overlapping
+  rings; `full` lets each note ring out as the choir's own do.
+- **bells** &mdash; `swing` rocks a bell where it stands; `lift` raises it for
+  the note the way the altar does and puts it back after. A lifted bell is never
+  lowered if it is genuinely raised.
+
+Both are KoLmafia preferences, so they survive a reload and rollover, and both
+can be set from the gCLI instead of the page. So can whether either setting is
+drawn at all, and whether the buttons are there:
+
+| preference | words | what it does |
+|---|---|---|
+| `hellsHolidayButtons` | `true` / `false` | draw the buttons at all |
+| `hellsHolidayNotes` | `short` / `full` | how long a note rings |
+| `hellsHolidayMotion` | `swing` / `lift` | how a bell moves |
+| `hellsHolidayShowNotes` | `true` / `false` | draw the notes setting |
+| `hellsHolidayShowMotion` | `true` / `false` | draw the bells setting |
+
+Unset means the first word in each row, so a fresh install draws everything and
+plays short notes on bells that swing where they stand. Turn a setting off once
+you have chosen, and the choice still applies.
+
+A click on a setting writes it through `relay/hhtune_do.ash`, which wants the
+session hash and accepts those two names and those four words and nothing else:
+an endpoint that took a preference name would let any page open in the relay
+write any preference KoLmafia has.
+
+## One CSS detail worth knowing
+
+KoL's own rule is `.hbbell.up.ring img { animation: hbring ... }` &mdash; the
+ring animation applies only to a bell that is also **raised**. A resting bell
+handed KoL's `ring` class does not move at all. So the page adds its own
+`hhswing` class, which is the same animation with no raised bell required, and
+takes it off on a timer rather than on `animationend`: a raised bell KoL has
+already rung computes that same animation, so adding a class there starts
+nothing and no end would ever arrive.
+
+## Tests
+
+```
+python3 .github/check.py        # also runs the node suite
+node tests/hhtune.test.js       # the tunes themselves
+```
+
+and, in KoLmafia's gCLI after `tools/dev-install.sh`:
+
+```
+call holiday.test.ash           # the rendered row, against a copy of the real page
+```
+
+`check.py` checks the ASH for imports it does not ship, symbols nothing defines,
+and names ASH reserves; that every `.js` the ASH names is a file we ship and
+every `.js` we ship is named; that every endpoint a script fetches exists; that
+the buttons and the tunes agree both ways; and that the node suites pass.
+
+## Privacy
+
+Nothing in this repository names a player, a clan or an account. `testdata/`
+holds one captured choice page with its session hash zeroed, kept so the ASH
+test has something real to render against.

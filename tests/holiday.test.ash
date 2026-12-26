@@ -1,0 +1,135 @@
+// Checks the row of buttons against a copy of the real choice page.
+// tools/dev-install.sh puts that page in KoLmafia's data folder.
+
+import "relay/holiday.ash";
+
+int hh_failures = 0;
+
+// Set when preferences cannot be made to stick; see where it is set for why.
+boolean hh_skipped = false;
+
+void check(boolean ok, string what) {
+	if (ok) {
+		print("  ok   " + what);
+	} else {
+		print("  FAIL " + what, "red");
+		hh_failures = hh_failures + 1;
+	}
+}
+
+// split_string takes a regex, so a needle here must have no metacharacters.
+int occurrences(string haystack, string needle) {
+	return count(haystack.split_string(needle)) - 1;
+}
+
+void main() {
+	string page = file_to_buffer("holiday_fixture.html").to_string();
+	check(page.length() > 1000, "the fixture loaded");
+	check(page.contains_text('id="hbvalue"'), "and it is a page with bells on it");
+
+	// THE SETTINGS ARE PUT WHERE THIS TEST WANTS THEM AND HANDED BACK AFTERWARDS.
+	// A test that rendered whatever happened to be set would pass or fail by
+	// what somebody last chose in the gCLI.
+	string wasOn = get_property(HH_ON);
+	string wasNotes = get_property(HH_NOTES);
+	string wasMotion = get_property(HH_MOTION);
+	string wasShowNotes = get_property(HH_SHOW_NOTES);
+	string wasShowMotion = get_property(HH_SHOW_MOTION);
+	try {
+		// Nothing set, which is how it arrives.
+		set_property(HH_ON, "");
+		set_property(HH_NOTES, "");
+		set_property(HH_MOTION, "");
+		set_property(HH_SHOW_NOTES, "");
+		set_property(HH_SHOW_MOTION, "");
+		string done = page.hhDecorate();
+		check(done.length() > page.length(), "the page grew");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
+			"a button for Jingle Bells, naming its tune and not a submit");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Play Dreidel, Dreidel, Dreidel</button>'),
+			"and one for the dreidel song");
+		check(occurrences(done, 'class="hhplay"') == 2, "two buttons, no more");
+		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
+			"the row is hidden until the script can play, and carries both settings");
+		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
+		check(done.contains_text('data-what="notes" data-one="short" data-two="full"'),
+			"the notes setting says what it swaps between");
+		check(done.contains_text('data-what="motion" data-one="swing" data-two="lift"'),
+			"and so does the bells setting");
+		check(done.contains_text('<script defer src="/' + HH_TUNE_FILE + '?v='),
+			"the tune script is named and deferred");
+		check(!done.contains_text(HH_TUNE_FILE + "?v=0\""),
+			"its version is the file's length, so KoLmafia found the file");
+		check(done.contains_text(".hbbell.hhswing img"),
+			"a resting bell can swing, which KoL's own rule does not reach");
+		check(done.contains_text("#hhtune .hhplay {"), "the buttons are ours, not KoL's grey");
+
+		// WHERE THE ROW GOES. Below KoL's own three buttons, and above nothing
+		// else, since this page adds nothing else.
+		check(done.index_of("Lock in") < done.index_of("hhtune"),
+			"the row comes below the Lock in button");
+		check(done.index_of("Silence the Bells") < done.index_of("hhtune"),
+			"and below Silence the Bells");
+		check(done.index_of('id="hb"') < done.index_of("hhtune"),
+			"and below the bells themselves");
+
+		// EVERYTHING BELOW NEEDS A PREFERENCE TO STICK, WHICH WANTS A CHARACTER.
+		// Run headless with nobody logged in -- which is how the ash is compiled
+		// and this file is run without touching a live client -- and set_property
+		// goes nowhere, so say so once rather than fail eleven checks about the
+		// harness. The unset case above still runs, since unset is the default.
+		set_property(HH_NOTES, "full");
+		if (get_property(HH_NOTES) != "full") {
+			print("  --   nobody is logged in, so preferences do not stick here:"
+				+ " the settings checks want the gCLI", "olive");
+			hh_skipped = true;
+		}
+
+		// Both chosen, and one of them not to be shown again.
+		set_property(HH_MOTION, "lift");
+		set_property(HH_SHOW_NOTES, "false");
+		done = page.hhDecorate();
+		if (!hh_skipped) {
+			check(done.contains_text('data-notes="full" data-motion="lift"'), "both choices come back");
+			check(occurrences(done, 'class="hhopt"') == 1, "a setting turned off is not drawn");
+			check(!done.contains_text('data-what="notes"'), "and it is the notes that went");
+			check(done.contains_text("<b>lift</b>"), "the one left says where it stands");
+			check(occurrences(done, 'class="hhplay"') == 2, "the buttons stay either way");
+
+			set_property(HH_ON, "false");
+			done = page.hhDecorate();
+			check(!done.contains_text('class="hhplay"'), "the buttons can be turned off");
+			check(!done.contains_text("Play Jingle Bells"), "and nothing is left saying so");
+			check(!done.contains_text("Dreidel"), "neither of them");
+			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");
+			check(done == page, "a page nothing is added to is the page itself");
+		}
+
+		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight
+		// here, so this is the whole of what stands between a page open in the
+		// relay and every preference KoLmafia has.
+		check(!hhSet("notes", "loud"), "a word we do not draw is refused");
+		check(!hhSet("chord", "full"), "and so is a setting we do not own");
+		check(hhSet("notes", "short"), "a word we do draw is taken");
+		if (!hh_skipped) {
+			check(get_property(HH_NOTES) == "short", "and it is what gets written");
+		}
+	} finally {
+		set_property(HH_ON, wasOn);
+		set_property(HH_NOTES, wasNotes);
+		set_property(HH_MOTION, wasMotion);
+		set_property(HH_SHOW_NOTES, wasShowNotes);
+		set_property(HH_SHOW_MOTION, wasShowMotion);
+	}
+
+	// A page that is not the choir at all.
+	check("<html><body>nothing here</body></html>".hhDecorate()
+		== "<html><body>nothing here</body></html>", "a page without bells is left alone");
+
+	if (hh_failures == 0) {
+		print("hells for the holiday: all checks passed"
+			+ (hh_skipped ? ", bar the settings, which want the gCLI" : ""), "green");
+	} else {
+		print("hells for the holiday: " + hh_failures + " failed", "red");
+	}
+}

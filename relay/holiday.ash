@@ -68,8 +68,16 @@ string hhStyle() {
 		+ '#hhtune .hhplay { display: block; margin: 0 auto 6px; font: inherit;'
 		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
 		+ ' background: #a02626; color: #fff; cursor: pointer; }'
-		+ '#hhtune .hhplay:last-child { margin-bottom: 0; }'
 		+ '#hhtune .hhplay:disabled { opacity: 0.55; cursor: default; }'
+		// Stop is the play buttons' opposite number and is sized to match them,
+		// but hollow rather than filled: it is the one button on this strip that
+		// is live only WHILE a tune runs, so it should not read as a fifth thing
+		// to start. It keeps its space when disabled rather than being hidden,
+		// so pressing a tune does not shift the strip under the pointer.
+		+ '#hhtune .hhstop { display: block; margin: 10px auto 0; font: inherit;'
+		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
+		+ ' background: #fff; color: #7a2222; cursor: pointer; }'
+		+ '#hhtune .hhstop:disabled { opacity: 0.4; cursor: default; }'
 		// KoL animates .hbbell.up.ring, so a resting bell handed its own ring
 		// class does not move at all. This is the same animation with no raised
 		// bell required, which is what a bell that rings only for a note wants.
@@ -173,6 +181,11 @@ string hhBlock() {
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
 	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
 	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
+	// Disabled in the markup, not by script: the page is served with nothing
+	// playing, so the button is dead until hhtune.js has a tune to stop. If the
+	// script never loads, it stays dead rather than becoming a button that does
+	// nothing when pressed.
+	out.append('<button type="button" class="hhstop" disabled>Stop</button>');
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();

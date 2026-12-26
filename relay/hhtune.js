@@ -275,7 +275,22 @@
 		});
 		if (!found) return;
 
+		// Served disabled, so it is dead until there is a tune to stop.
+		var stopBtn = box.querySelector('.hhstop');
+		if (stopBtn) stopBtn.onclick = function (e) { e.preventDefault(); stop(); };
+
 		var ctx = null, master = null, out = null, playing = false;
+
+		// A tune schedules its whole length up front -- every oscillator on the
+		// audio clock, every bell swing and word on a timer -- which is what
+		// makes it cheap, and what makes stopping it mean undoing a few hundred
+		// things rather than setting a flag. Both lists exist for that.
+		var voices = [], pending = [];
+		function later(fn, ms) { pending.push(setTimeout(fn, ms)); }
+		function clearPending() {
+			for (var i = 0; i < pending.length; i++) clearTimeout(pending[i]);
+			pending = [];
+		}
 
 		function setting(what) { return box.getAttribute('data-' + what); }
 
@@ -334,6 +349,7 @@
 				g.connect(bell);
 				o.start(at);
 				o.stop(end + 0.05);
+				voices.push(o);
 			}
 		}
 
@@ -505,12 +521,68 @@
 		function busy(yes) {
 			playing = yes;
 			for (var i = 0; i < btns.length; i++) btns[i].disabled = yes;
+			// Exactly the opposite of the play buttons: there is something to
+			// stop precisely when there is nothing to start.
+			if (stopBtn) stopBtn.disabled = !yes;
+		}
+
+		// Cut the sound where it stands. The oscillators are all scheduled on the
+		// audio clock, so taking the master gain to zero alone would only mute a
+		// tune that kept running; stopping them alone would click, since each one
+		// is mid-note at a real volume. So: ramp the master down over 40ms, stop
+		// everything behind that, and put the gain back for the next tune.
+		function silence() {
+			if (!ctx) return;
+			var now = ctx.currentTime;
+			master.gain.cancelScheduledValues(now);
+			master.gain.setValueAtTime(master.gain.value, now);
+			master.gain.linearRampToValueAtTime(0, now + 0.04);
+			var dead = voices;
+			voices = [];
+			setTimeout(function () {
+				for (var i = 0; i < dead.length; i++) { try { dead[i].stop(); } catch (e) {} }
+				master.gain.value = muted() ? 0 : 1;
+			}, 60);
+		}
+
+		// Everything on the altar comes down. This is hushEnd's sibling and
+		// differs from it in one way that is the whole point of the button: it
+		// does NOT put back what was raised before the tune started. Stop means
+		// the bells drop onto the table, so what is left is a silent altar.
+		function drop() {
+			for (var i = 0; i < bells.length; i++) {
+				clearTimeout(off[i]);
+				bells[i].classList.remove('hhswing');
+				if (!raised(i)) { bells[i].classList.remove('up'); bells[i].classList.remove('ring'); }
+			}
+			// Anything KoL itself still holds raised comes down through its own
+			// click handler, which is silent on the way down -- only a rise
+			// strikes. A stuck bell cannot move and only shudders when clicked,
+			// so it is left alone, the same rule hush() follows.
+			if (!stuck) {
+				for (var j = 0; j < bells.length; j++) {
+					if (raised(j)) { bells[j].click(); bells[j].classList.remove('ring'); }
+				}
+			}
+			hushed = [];
+		}
+
+		function stop() {
+			if (!playing) return;
+			clearPending();
+			silence();
+			drop();
+			lyricsEnd();
+			ringerEnd();
+			busy(false);
 		}
 
 		function play(tune) {
 			open();
 			if (!ctx || playing) return;
 			master.gain.value = muted() ? 0 : 1;
+			clearPending();
+			voices = [];
 			hush();
 			var keep = setting('notes') === 'full' ? 1 : SHORT;
 			var c = HB.apply(HB.configure({up: []}), twiddles());
@@ -525,11 +597,11 @@
 						var bell = players.bells[deg];
 						strike(players.tonic + semitones(deg), t0 + at * beat, c, keep);
 						if (bell === undefined) {
-							setTimeout(ringerSwing.bind(null, players.ringer.indexOf(deg)),
+							later(ringerSwing.bind(null, players.ringer.indexOf(deg)),
 								1000 * (LEAD + at * beat));
 							mine.push(LEAD + at * beat);
 						} else {
-							setTimeout(swing.bind(null, bell), 1000 * (LEAD + at * beat));
+							later(swing.bind(null, bell), 1000 * (LEAD + at * beat));
 						}
 						when.push(at * beat);
 					}
@@ -541,8 +613,10 @@
 			busy(true);
 			// SWING, not TAIL: the last note's bell is still mid-swing TAIL after
 			// the tune ends, and hushEnd takes the swing classes off.
-			setTimeout(function () { hushEnd(); lyricsEnd(); ringerEnd(); busy(false); },
-				1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
+			later(function () {
+				hushEnd(); lyricsEnd(); ringerEnd(); busy(false);
+				voices = [];
+			}, 1000 * (LEAD + at * beat) + Math.max(TAIL, SWING));
 		}
 
 		// KoL writes the hash into every form on the page; hhtune_do.ash wants it

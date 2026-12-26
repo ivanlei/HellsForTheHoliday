@@ -77,6 +77,30 @@ one button a tune and the script matches them up by name, which `check.py`
 checks both ways: a button for a tune no script plays is as much a bug as a tune
 no button reaches.
 
+## Stop
+
+A tune is scheduled whole the moment you press play: every note on the audio
+clock, every bell swing and every word on a timer. That is what makes playing
+cheap, and it is also why stopping is not a flag &mdash; there is no loop to
+break out of, so `stop()` has to undo a few hundred already-booked things. It
+keeps two lists for exactly that, `voices` and `pending`, and a tune that adds
+anything scheduled needs to go on one of them or it will outlive the stop.
+
+The sound is cut by ramping the master gain to zero over 40ms and *then*
+stopping the oscillators behind it. Either half alone is wrong: muting leaves
+the tune running under the silence, and stopping a sounding oscillator outright
+clicks.
+
+The bells drop onto the table. `drop()` is `hushEnd()`'s sibling and differs in
+the one way that is the point of the button &mdash; it does **not** put back
+what was raised before the tune, so what Stop leaves behind is a silent altar.
+A stuck bell is left alone, the same rule `hush()` follows.
+
+The button is served `disabled` in the markup rather than switched off by
+script, so it is dead if `hhtune.js` never loads, and it deliberately does not
+wear `hhplay`: `busy()` disables every one of those while a tune runs, which is
+precisely when Stop is wanted.
+
 ## The ringer, and the two notes the altar lacks
 
 The verse needs two pitches below every bell, so a figure stands to the left of

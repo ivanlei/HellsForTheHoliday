@@ -126,7 +126,14 @@ string hhStyle() {
 		// never appear together -- each belongs to a different tune -- so one
 		// box serves both, and sharing it is what stops the second one drifting
 		// away from the first.
-		+ '.hhfigure { position: absolute; left: -212px; bottom: 0; width: 204px;'
+		// pointer-events: none because a figure is decoration and must never
+		// eat a click meant for the altar. Tammy makes this load-bearing: her
+		// gif is 43% white margin, so to draw her at a readable size her image
+		// has to reach back OVER the altar's right edge. That part of her is
+		// transparent once #hhcut has run, but a transparent pixel still
+		// catches a click, and KoL's seventh bell is under it.
+		+ '.hhfigure { pointer-events: none;'
+		+ ' position: absolute; left: -212px; bottom: 0; width: 204px;'
 		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
 		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
 		+ '.hhfigure.hhhere { opacity: 1; transform: translateX(0); }'
@@ -147,6 +154,21 @@ string hhStyle() {
 		// Get this wrong and one of them floats or sinks into the altar's base.
 		+ '#hhringer .hhfig { bottom: -24px; }'
 		+ '#hhdancer .hhfig { bottom: -7px; }'
+		// The right-hand side of the altar, mirroring the left exactly: the
+		// page centres the altar, so both margins are the same width.
+		+ '.hhfigure.hhright { left: auto; right: -212px; }'
+		// She slides in from her own side. Without this she would come in from
+		// the left, i.e. out from behind the altar, which the left-hand figures
+		// never do.
+		+ '.hhfigure.hhright:not(.hhhere) { transform: translateX(20px); }'
+		// Tammy is the odd one out: 100x100 where the others are 60x100, so
+		// she cannot share their box without being stretched. Her own square
+		// is drawn at 280 and anchored to the box's right edge, which puts her
+		// ink from 5px right of the altar to 162px into a 212px margin -- her
+		// own size, mirroring the ringer, with nothing hanging off the page.
+		// Her ink stops at y=89 of 100, so 11% of 280 comes off the bottom.
+		+ '#hhtammy .hhfig { left: auto; right: 0; bottom: -31px;'
+		+ ' width: 280px; height: 280px; }'
 		// The bells hang from his hands, at the altar's own full size, and the
 		// lower of the two is in the hand nearer us, so pitch still runs left to
 		// right across the ringer and the altar together. 32px up is his hand
@@ -170,6 +192,15 @@ string hhStyle() {
 		+ '@media (max-width: 924px) { .hhfigure { zoom: 0.58; } }'
 		+ '@media (max-width: 754px) { .hhfigure { zoom: 0.4; } }'
 		+ '@media (max-width: 678px) { .hhfigure { zoom: 0.28; } }'
+		// A FOURTH STEP THAT THE ONE-SIDED PAGE NEVER NEEDED. The two overflows
+		// are not alike: a figure pushed off the LEFT edge sits at a negative
+		// coordinate and no browser scrolls there, while one pushed off the
+		// RIGHT gives the frame a horizontal scrollbar. Tammy is the first
+		// thing on the right, so the arithmetic that was slack before is now
+		// binding -- 0.28 x 212px of offset needs a margin of 60px, which a
+		// page narrower than 619 does not have. Below 585 nothing helps: KoL's
+		// own altar is 500px wide and the margins have run out.
+		+ '@media (max-width: 640px) { .hhfigure { zoom: 0.2; } }'
 		// The dance: a hop on every note the tune sounds, leaning one way and
 		// then the other so it reads as dancing rather than as a twitch. At this
 		// song's 100bpm the shortest note is 0.3s, so the hop has to be done
@@ -189,10 +220,10 @@ string hhStyle() {
 		// the altar with it, which showed up as the altar flickering while the
 		// penguin danced. The image is filtered once and the wrapper slides the
 		// finished result around, which costs nothing per frame.
-		+ '#hhdancer .hhhopper { position: absolute; left: 0; top: 0;'
+		+ '.hhdancer .hhhopper { position: absolute; left: 0; top: 0;'
 		+ ' width: 204px; height: 340px; transform-origin: 50% 100%; }'
-		+ '#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }'
-		+ '#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }'
+		+ '.hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }'
+		+ '.hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }'
 		// The shower that falls when a song finishes. Fixed to the viewport
 		// rather than to the altar, because it falls the height of the page.
 		// pointer-events: none so a drop crossing the Leave link cannot eat the
@@ -376,6 +407,15 @@ string hhShower() {
 		+ '<span class="hhhopper">'
 		+ '<img class="hhfig" width="204" height="340" alt="a little dancer"'
 		+ ' src="/images/otherimages/town/shoppeng.gif" />'
+		+ '</span>'
+		+ '</div>'
+		// data-tune="*" rather than one tune's key: Tammy dances to all of
+		// them. The player reads the attribute either way, so a figure for one
+		// song and a figure for every song are the same kind of declaration.
+		+ '<div id="hhtammy" class="hhfigure hhdancer hhright" data-tune="*">'
+		+ '<span class="hhhopper">'
+		+ '<img class="hhfig" width="280" height="280" alt="a little dancer"'
+		+ ' src="/images/adventureimages/tammy.gif" />'
 		+ '</span>'
 		+ '</div>'
 		+ hhShower()

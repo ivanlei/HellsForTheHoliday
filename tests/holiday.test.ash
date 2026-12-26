@@ -85,7 +85,8 @@ void main() {
 		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
 		check(occurrences(done, "hellsbell1.png") == 3,
 			"his bells are the altar's own art: bell 1 on the altar, and his two");
-		check(done.contains_text(".hhfigure { position: absolute; left: -212px;"),
+		check(done.contains_text(".hhfigure { pointer-events: none;"
+				+ " position: absolute; left: -212px;"),
 			"he stands outside the altar, to its left, below all seven bells in pitch");
 		check(done.contains_text("#hhringer .hhbell img { display: block; width: 34px; height: 77px;"),
 			"his bells are the altar's own size, not scaled down");
@@ -114,9 +115,39 @@ void main() {
 		check(done.contains_text("#hhringer .hhfig { bottom: -24px; }")
 				&& done.contains_text("#hhdancer .hhfig { bottom: -7px; }"),
 			"each stands on the altar's base, by its own picture's feet");
-		check(done.contains_text("#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }")
-				&& done.contains_text("#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }"),
+		check(done.contains_text(".hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }")
+				&& done.contains_text(".hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }"),
 			"and hops two ways, so it reads as a dance and not a twitch");
+		// By class, not by the penguin's id: there is more than one dancer now.
+		check(!done.contains_text("#hhdancer .hhhopper"),
+			"the hop belongs to any dancer, not to one of them");
+
+		// Tammy, who dances to every song, on the other side of the altar.
+		check(done.contains_text('<div id="hhtammy" class="hhfigure hhdancer hhright" data-tune="*">'),
+			"Tammy is a dancer like the penguin, and * is every tune");
+		check(done.contains_text('src="/images/adventureimages/tammy.gif"'),
+			"off KoL's own image host");
+		check(done.contains_text(".hhfigure.hhright { left: auto; right: -212px; }"),
+			"on the right, mirroring the left margin exactly");
+		check(done.contains_text(".hhfigure.hhright:not(.hhhere) { transform: translateX(20px); }"),
+			"and she arrives from her own side, not out from behind the altar");
+		// A step the one-sided page never needed: a figure off the LEFT edge
+		// sits at a negative coordinate and no browser scrolls there, but one
+		// off the RIGHT gives the frame a horizontal scrollbar. 0.28 x 212px
+		// wants a 60px margin, which a page under 619 has not got.
+		check(done.contains_text("@media (max-width: 640px) { .hhfigure { zoom: 0.2; } }"),
+			"and shrinks once more, so the right-hand side cannot push the page wide");
+		// 100x100 where the others are 60x100: her own square, or she stretches.
+		check(done.contains_text("#hhtammy .hhfig { left: auto; right: 0; bottom: -31px;")
+				&& done.contains_text("width: 280px; height: 280px; }"),
+			"drawn square at her own size, standing on the altar's base");
+		check(done.contains_text('<img class="hhfig" width="280" height="280"'),
+			"and the markup says the same size as the CSS");
+		// She is 43% white margin, so drawing her big enough to read reaches
+		// back over the altar. That is only safe because no figure takes a
+		// click: KoL's seventh bell is under her transparent left-hand side.
+		check(done.contains_text(".hhfigure { pointer-events: none;"),
+			"no figure can eat a click meant for the altar");
 		// THE HOP IS NOT ON THE FILTERED ELEMENT. It was, and every frame re-ran
 		// a blur, a contrast and an SVG colour matrix over a 204x340 box, which
 		// repainted enough of the altar to make it flicker while he danced.

@@ -64,13 +64,16 @@ void main() {
 			"a button for Jingle Bells, naming its tune and not a submit");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Play Dreidel, Dreidel, Dreidel</button>'),
 			"and one for the dreidel song");
-		check(occurrences(done, 'class="hhplay"') == 2, "two buttons, no more");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gamba">Play Gamba, Gamba, Gamba</button>'),
+			"and one for the gamba spoof");
+		check(occurrences(done, 'class="hhplay"') == 3, "three buttons, no more");
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
-		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"'),
+		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"')
+				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"'),
 			"and one button above the next, in the order the tunes are written");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");

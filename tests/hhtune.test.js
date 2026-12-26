@@ -24,7 +24,7 @@ function letters(tune) {
 	return out.join(" ");
 }
 
-check("two tunes", t.TUNES.length, 2);
+check("three tunes", t.TUNES.length, 3);
 check("the scale is do to sol", t.SCALE, [0, 2, 4, 5, 7]);
 
 t.TUNES.forEach(function (tune) {
@@ -102,6 +102,15 @@ check("a hyphenated word is one word over several notes",
 		{text: "the", syllables: 1}, {text: "way", syllables: 1}]);
 check("and runs of space do not make empty words",
 	t.wordsOf({lyrics: "  oh   what  fun "}).length, 3);
+
+// A spoof is the same tune with new words, so it must not quietly become a
+// different tune: it shares the original's notes rather than copying them.
+var dreidel = t.TUNES.filter(function (x) { return x.key === "dreidel"; })[0];
+var gamba = t.TUNES.filter(function (x) { return x.key === "gamba"; })[0];
+check("gamba is sung to the dreidel song's own notes", gamba.bars === dreidel.bars, true);
+check("at the same tempo", gamba.bpm, dreidel.bpm);
+check("off the same pickup", gamba.pickup, dreidel.pickup);
+check("and is a different set of words", gamba.lyrics === dreidel.lyrics, false);
 
 if (bad) {
 	console.log(bad + " failed");

@@ -111,6 +111,15 @@ spoofed line needs no test edit -- only an honest syllable count. A line whose
 count does not fit is not drawn at all, rather than drawn drifting further out
 of time with every word.
 
+**A spoof shares its tune.** "Gamba, Gamba, Gamba" is the dreidel song note for
+note with different words, so it takes `DREIDEL_BARS` rather than a copy of it:
+the two cannot drift apart, and a correction to the notes reaches both.
+`tests/hhtune.test.js` pins that it is the same array, the same tempo and the
+same pickup, and that the words differ. Adding another spoof is a fourth entry
+in `TUNES` with the same `bars:` and a button for it in `relay/holiday.ash` --
+`check.py` fails if a button names a tune that does not exist, or a tune has no
+button.
+
 How it moves: the strip of words is what slides, not the words. Each word gets
 one transform, written as a CSS transition whose delay is the time the word
 sits still under the middle and whose duration is the glide that lands the next

@@ -104,9 +104,19 @@ which is where the bells hang from, a bell's length below. He has to be that big
 for the bells to reach his hands at all: they sit at only a third of his height,
 because the beard takes the torso and the legs are tiny.
 
+Drawn 3.4 times its own size, the gif's sixteen levels of grey show as grain and
+stair-stepped edges, so he carries `filter: blur(0.9px) contrast(2.2)`: blurring
+under half a source pixel rounds the steps and takes the grain with them, and
+the contrast puts the edges back. More contrast than that thickens his eyebrows
+into blobs. There is no better source to use instead &mdash; a KoL custom avatar
+is 60&times;100 and that is all of it.
+
 He wants 212px to the left of the altar's 500, which a page narrower than about
-924 has not got, so below that he is zoomed down rather than cut off by the
-margin, and below 540 KoL's own zoom on `#hb` shrinks him again along with it.
+924 has not got, so below that he is zoomed down in steps rather than cut off by
+the margin, and below 540 KoL's own zoom on `#hb` shrinks him again along with
+it. **He is never slid over the altar to save room**: the gif has no
+transparency, so he is an opaque white rectangle with a drawing on it, and
+anything he overlaps he blanks out, bell 1 included.
 
 His picture is a KoL custom avatar, served from KoL's own image host like every
 other image on the page, never from the wiki, and is a placeholder: one `src` in

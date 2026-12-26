@@ -89,8 +89,14 @@ void main() {
 			"his bells are the altar's own size, not scaled down");
 		check(done.contains_text("#hhringer .hhbell { position: absolute; bottom: 32px; }"),
 			"and hang from his hands at 109, a bell's length below them");
-		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.6; } }"),
+		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.58; } }"),
 			"a page too narrow for him shrinks him rather than cutting him off");
+		check(done.contains_text("filter: blur(0.9px) contrast(2.2);"),
+			"and drawn over three times its size, the gif's grain is smoothed out");
+		// His picture is an opaque white rectangle, so anything he covers he
+		// blanks. He is only ever beside the altar, never over it.
+		check(!done.contains_text("#hhringer { left: -90px"),
+			"he is never slid over the altar to save room: he would blank it out");
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");

@@ -89,8 +89,15 @@ string hhStyle() {
 		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
 		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
 		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
+		// Drawn 3.4 times its own size, the gif's sixteen levels of grey show up
+		// as grain and stair-stepped edges. Blurring under half a source pixel
+		// and pulling the contrast back out rounds the steps and takes the grain
+		// with them, without the thickening that more contrast than this gives
+		// his eyebrows. There is no better source: a KoL custom avatar is 60x100
+		// and that is all of it.
 		+ '#hhringer .hhfig { position: absolute; left: 0; bottom: -24px;'
-		+ ' display: block; width: 204px; height: 340px; }'
+		+ ' display: block; width: 204px; height: 340px;'
+		+ ' filter: blur(0.9px) contrast(2.2); }'
 		// The bells hang from his hands, at the altar's own full size, and the
 		// lower of the two is in the hand nearer us, so pitch still runs left to
 		// right across the ringer and the altar together. 32px up is his hand
@@ -103,12 +110,17 @@ string hhStyle() {
 		+ '#hhringer .hhbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
 		// He wants 212px to the left of the altar's 500, which a page narrower
 		// than about 924 has not got, so he shrinks rather than running off the
-		// edge -- zoom, so his bells and his offset shrink with him. Narrower
-		// still and he stands closer in, overlapping the altar's left edge,
-		// which is better than being cut in half by the margin. Below 540 KoL's
-		// own zoom on #hb takes over and shrinks him again along with it.
-		+ '@media (max-width: 924px) { #hhringer { zoom: 0.6; } }'
-		+ '@media (max-width: 760px) { #hhringer { left: -90px; } }'
+		// edge -- zoom, because it scales his offset and his bells along with
+		// him. Each step is the largest that still clears the altar at the width
+		// below it. Below 540 KoL's own zoom on #hb takes over and shrinks him
+		// again along with it.
+		//
+		// HE MUST NEVER BE SLID OVER THE ALTAR to save room. The gif has no
+		// transparency -- it is an opaque white rectangle with a drawing on it --
+		// so anything he overlaps he blanks out, bell 1 included.
+		+ '@media (max-width: 924px) { #hhringer { zoom: 0.58; } }'
+		+ '@media (max-width: 754px) { #hhringer { zoom: 0.4; } }'
+		+ '@media (max-width: 678px) { #hhringer { zoom: 0.28; } }'
 		+ '</style>';
 }
 

@@ -156,6 +156,20 @@
 				+ 'Oh gam-ba, gam-ba, gam-ba, I pissed my meat a-way, '
 				+ 'oh gam-ba, gam-ba, gam-ba, oh gam-ba I will play!',
 			bars: DREIDEL_BARS
+		},
+		{
+			// A second spoof on the same notes. Two of them now share
+			// DREIDEL_BARS, which is the point of hoisting it: the melody is
+			// written once and a spoof is words only.
+			key: 'gambauncle',
+			label: 'Gamba, Gamba (the Uncle P version)',
+			bpm: DREIDEL_BPM,
+			pickup: DREIDEL_PICKUP,
+			lyrics: 'Un-cle P\'s a crim-i-nal, he took my meat a-way, '
+				+ 'and un-til A-bue-la\'s free, then Un-cle P I\'ll pay. '
+				+ 'Oh gam-ba, gam-ba, gam-ba, I buy an axe or three, '
+				+ 'oh gam-ba, gam-ba, gam-ba, un-til A-bue-la\'s free!',
+			bars: DREIDEL_BARS
 		}
 	];
 

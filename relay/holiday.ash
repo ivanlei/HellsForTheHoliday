@@ -177,10 +177,13 @@ string hhBlock() {
 		}
 		out.append('</span>');
 	}
+	// Each song sits above its own spoofs and longer forms: the two Jingle
+	// Bells together, then the dreidel song with the two gambas under it.
 	out.append(hhButton("jingle", "Jingle Bells"));
+	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
 	out.append(hhButton("gamba", "Gamba, Gamba, Gamba"));
-	out.append(hhButton("jinglewhole", "Jingle Bells (the whole song)"));
+	out.append(hhButton("gambauncle", "Gamba, Gamba (the Uncle P version)"));
 	// Disabled in the markup, not by script: the page is served with nothing
 	// playing, so the button is dead until hhtune.js has a tune to stop. If the
 	// script never loads, it stays dead rather than becoming a button that does

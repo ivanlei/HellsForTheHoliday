@@ -121,14 +121,16 @@ void main() {
 			"and one for the gamba spoof");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jinglewhole">Play Jingle Bells (the whole song)</button>'),
 			"and one for the whole song, verse and all");
-		check(occurrences(done, 'class="hhplay"') == 4, "four buttons, no more");
+		check(done.contains_text('<button type="button" class="hhplay" data-tune="gambauncle">Play Gamba, Gamba (the Uncle P version)</button>'),
+			"and one for the second gamba spoof");
+		check(occurrences(done, 'class="hhplay"') == 5, "five buttons, no more");
 		// Stop is NOT one of the play buttons, and that is load-bearing: busy()
 		// disables every .hhplay while a tune runs, so a Stop wearing that class
 		// would switch itself off at the moment it became useful.
 		check(done.contains_text('<button type="button" class="hhstop" disabled>Stop</button>'),
 			"a stop button, served dead because nothing is playing yet");
 		check(occurrences(done, 'class="hhstop"') == 1, "one of it");
-		check(done.index_of('class="hhstop"') > done.index_of('data-tune="jinglewhole"'),
+		check(done.index_of('class="hhstop"') > done.index_of('data-tune="gambauncle"'),
 			"after the tunes it stops");
 		check(done.contains_text("#hhtune .hhstop:disabled { opacity: 0.4;"),
 			"dimmed rather than hidden, so the strip does not shift when pressed");
@@ -137,10 +139,12 @@ void main() {
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
 		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
 			"the settings sit above the buttons");
-		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"')
+		// Each song above its own spoofs and longer forms.
+		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="jinglewhole"')
+				&& done.index_of('data-tune="jinglewhole"') < done.index_of('data-tune="dreidel"')
 				&& done.index_of('data-tune="dreidel"') < done.index_of('data-tune="gamba"')
-				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="jinglewhole"'),
-			"and one button above the next, in the order the tunes are written");
+				&& done.index_of('data-tune="gamba"') < done.index_of('data-tune="gambauncle"'),
+			"and one button above the next, each song above its own spoofs and longer forms");
 		check(done.contains_text("#hhtune .hhplay { display: block;"),
 			"which is what stacks them");
 		check(done.contains_text('data-what="notes" data-one="short" data-two="full"'),
@@ -183,7 +187,7 @@ void main() {
 			check(occurrences(done, 'class="hhopt"') == 1, "a setting turned off is not drawn");
 			check(!done.contains_text('data-what="notes"'), "and it is the notes that went");
 			check(done.contains_text("<b>lift</b>"), "the one left says where it stands");
-			check(occurrences(done, 'class="hhplay"') == 4, "the buttons stay either way");
+			check(occurrences(done, 'class="hhplay"') == 5, "the buttons stay either way");
 
 			set_property(HH_ON, "false");
 			done = page.hhDecorate();

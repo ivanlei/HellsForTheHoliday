@@ -242,10 +242,23 @@ of time with every word.
 note with different words, so it takes `DREIDEL_BARS` rather than a copy of it:
 the two cannot drift apart, and a correction to the notes reaches both.
 `tests/hhtune.test.js` pins that it is the same array, the same tempo and the
-same pickup, and that the words differ. Adding another spoof is a fourth entry
-in `TUNES` with the same `bars:` and a button for it in `relay/holiday.ash` --
-`check.py` fails if a button names a tune that does not exist, or a tune has no
-button.
+same pickup, and that the words differ. "Gamba, Gamba (the Uncle P version)" is
+a second set of words on those same notes, which is what the hoisted array was
+for. Adding another spoof is one more entry in `TUNES` with the same `bars:`
+and a button for it in `relay/holiday.ash` -- `check.py` fails if a button names
+a tune that does not exist, or a tune has no button.
+
+**Write the words to the melody, not to the page.** Every tune is checked for a
+syllable per note and no note spare, so a line that scans in your head and not
+in the song fails the suite by name and says how far out it is. The dreidel
+melody wants 7, 6, 7, 6 syllables a line, twice over, for 52 in all; the
+hyphen is the whole of the notation, and `A-bue-la's` is three of them.
+
+The buttons are ordered so each song sits above its own spoofs and longer
+forms: the two Jingle Bells together, then the dreidel song with the two gambas
+under it. That order is in `relay/holiday.ash` and pinned in
+`tests/holiday.test.ash`; it is deliberately NOT the order `TUNES` is written
+in, so do not "fix" one to match the other.
 
 How it moves: the strip of words is what slides, not the words. Each word gets
 one transform, written as a CSS transition whose delay is the time the word

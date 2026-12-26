@@ -32,7 +32,7 @@ function degreesOf(tune) {
 	return out;
 }
 
-check("four tunes", t.TUNES.length, 4);
+check("five tunes", t.TUNES.length, 5);
 check("the scale is do to sol", t.SCALE, [0, 2, 4, 5, 7]);
 
 // Named, not numbered: a tune added in the middle must not silently move what
@@ -190,6 +190,11 @@ check("gamba is sung to the dreidel song's own notes", gamba.bars === dreidel.ba
 check("at the same tempo", gamba.bpm, dreidel.bpm);
 check("off the same pickup", gamba.pickup, dreidel.pickup);
 check("and is a different set of words", gamba.lyrics === dreidel.lyrics, false);
+
+var uncle = t.TUNES.filter(function (x) { return x.key === "gambauncle"; })[0];
+check("the Uncle P gamba is sung to those same notes", uncle.bars === dreidel.bars, true);
+check("and is a third set of words, not either of the other two",
+	uncle.lyrics !== dreidel.lyrics && uncle.lyrics !== gamba.lyrics, true);
 
 if (bad) {
 	console.log(bad + " failed");

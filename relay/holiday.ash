@@ -78,20 +78,37 @@ string hhStyle() {
 		// that KoL's own zoom on a narrow page shrinks him along with it. He is
 		// always drawn and always invisible until a tune needs him: display: none
 		// would cancel the transition that walks him on.
-		+ '#hhringer { position: absolute; left: -92px; bottom: 0; width: 84px;'
-		+ ' height: 200px; opacity: 0; transform: translateX(-20px);'
+		//
+		// EVERY NUMBER HERE COMES OFF THE PICTURE, which is 60x100 with the ink
+		// from y=4 to y=93: his hands are at y=61 and his feet at y=93. Drawn
+		// 340 tall he is 204 wide; the 7% of blank below his feet is taken off
+		// the bottom so he stands on the altar's base rather than floating; and
+		// his hands land 109px up, which is where the bells hang from. Change
+		// the height and the rest of these follow from those fractions.
+		+ '#hhringer { position: absolute; left: -212px; bottom: 0; width: 204px;'
+		+ ' height: 340px; opacity: 0; transform: translateX(-20px);'
 		+ ' transition: opacity 0.45s ease, transform 0.45s ease; }'
 		+ '#hhringer.hhhere { opacity: 1; transform: translateX(0); }'
-		+ '#hhringer .hhfig { position: absolute; left: 12px; bottom: 0; display: block; }'
-		// His bells hang above him, the way the altar's hang above it, and the
-		// lower of the two is on the left, so pitch still runs left to right
-		// across the ringer and the altar together.
-		+ '#hhringer .hhbell { position: absolute; bottom: 104px; }'
-		+ '#hhringer .hhbell img { display: block; width: 17px; height: 39px;'
+		+ '#hhringer .hhfig { position: absolute; left: 0; bottom: -24px;'
+		+ ' display: block; width: 204px; height: 340px; }'
+		// The bells hang from his hands, at the altar's own full size, and the
+		// lower of the two is in the hand nearer us, so pitch still runs left to
+		// right across the ringer and the altar together. 32px up is his hand
+		// (109) less the bell (77): a bell hangs BELOW the hand holding it.
+		+ '#hhringer .hhbell { position: absolute; bottom: 32px; }'
+		+ '#hhringer .hhbell img { display: block; width: 34px; height: 77px;'
 		+ ' transform-origin: 50% 10%; }'
-		+ '#hhringer .hhbell.hhlow { left: 8px; }'
-		+ '#hhringer .hhbell.hhhigh { left: 42px; }'
+		+ '#hhringer .hhbell.hhlow { left: 37px; }'
+		+ '#hhringer .hhbell.hhhigh { left: 146px; }'
 		+ '#hhringer .hhbell.hhswing img { animation: hbring 0.8s ease-in-out; }'
+		// He wants 212px to the left of the altar's 500, which a page narrower
+		// than about 924 has not got, so he shrinks rather than running off the
+		// edge -- zoom, so his bells and his offset shrink with him. Narrower
+		// still and he stands closer in, overlapping the altar's left edge,
+		// which is better than being cut in half by the margin. Below 540 KoL's
+		// own zoom on #hb takes over and shrinks him again along with it.
+		+ '@media (max-width: 924px) { #hhringer { zoom: 0.6; } }'
+		+ '@media (max-width: 760px) { #hhringer { left: -90px; } }'
 		+ '</style>';
 }
 
@@ -158,10 +175,14 @@ string hhLyricWindow(string page) {
 // takes him with it. He adds no .hbbell, so KoL's own querySelectorAll over the
 // bells does not see him and nothing it does changes.
 //
-// His gif's address is in data-src, not src: it animates once through and has
-// no loop block, so hhtune.js sets src as he walks on and the frames play then
-// rather than to nobody while he is invisible at page load. It is KoL's own
-// image, served from KoL, not fetched from anywhere else.
+// His picture is a KoL custom avatar, served from KoL's own image host like
+// every other image on this page, never fetched from the wiki. It is a single
+// still frame -- no graphic control blocks, no loop block -- so there is
+// nothing to time its loading around; it is a plain src.
+//
+// The bells come AFTER him in the markup, because he holds them in front of
+// himself: later siblings paint on top, so this is the stacking order and no
+// z-index is needed to get it.
 string hhRinger(string page) {
 	if (!hhFlag(HH_ON)) return page;
 	int hb = page.index_of('<div id="hb"');
@@ -172,10 +193,10 @@ string hhRinger(string page) {
 	string bell = '<img src="/images/otherimages/hellsbell1.png" alt="" />';
 	return page.substring(0, at)
 		+ '<div id="hhringer">'
+		+ '<img class="hhfig" width="204" height="340" alt="a little ringer"'
+		+ ' src="/images/otherimages/customavatars/666.gif" />'
 		+ '<span class="hhbell hhlow">' + bell + '</span>'
 		+ '<span class="hhbell hhhigh">' + bell + '</span>'
-		+ '<img class="hhfig" width="60" height="100" alt="a little ringer"'
-		+ ' data-src="/images/otherimages/customavatars/666.gif" />'
 		+ '</div>'
 		+ page.substring(at, page.length());
 }

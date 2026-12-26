@@ -393,11 +393,6 @@
 		// walks off while the song carries on without him.
 		function ringerShow(times) {
 			if (!ringer || !times.length) return;
-			// The gif animates once, with no loop block, so its src is set here
-			// rather than server-side: it decodes as he walks on instead of
-			// playing to nobody while he is invisible at page load.
-			var img = ringer.querySelector('img[data-src]');
-			if (img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
 			ringer.classList.add('hhhere');
 			rshow.push(setTimeout(function () { ringer.classList.remove('hhhere'); },
 				1000 * times[times.length - 1] + SWING + 600));

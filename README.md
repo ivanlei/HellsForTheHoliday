@@ -79,8 +79,9 @@ no button reaches.
 
 ## The ringer, and the two notes the altar lacks
 
-The verse needs two pitches below every bell, so a small figure stands to the
-left of the altar and plays them: E&#9837;3 and F3, on two bells of his own.
+The verse needs two pitches below every bell, so a figure stands to the left of
+the altar and plays them: E&#9837;3 and F3, on two bells of his own, one hanging
+from each hand. His bells are the altar's own bell art at the altar's own size.
 He is on the left because the altar's bells run low to high left to right and
 his are lower than all of them, so pitch reads one way across the whole picture.
 
@@ -95,13 +96,25 @@ He comes in as the tune starts needing him and leaves once his last note has
 finished ringing &mdash; in the verse that is bar 13 of 32, so he walks off at
 about 16 seconds and the song carries on without him for another 22.
 
+**Every number in his CSS comes off the picture.** It is 60&times;100 with the
+ink from y=4 to y=93; his hands are at y=61 and his feet at y=93. Drawn 340 tall
+he is 204 wide, the 7% of blank below his feet is taken off the bottom so he
+stands on the altar's base instead of floating, and his hands land 109px up &mdash;
+which is where the bells hang from, a bell's length below. He has to be that big
+for the bells to reach his hands at all: they sit at only a third of his height,
+because the beard takes the torso and the legs are tiny.
+
+He wants 212px to the left of the altar's 500, which a page narrower than about
+924 has not got, so below that he is zoomed down rather than cut off by the
+margin, and below 540 KoL's own zoom on `#hb` shrinks him again along with it.
+
 His picture is a KoL custom avatar, served from KoL's own image host like every
-other image on the page, and is a placeholder: it is one `data-src` in
-`relay/holiday.ash`. It sits in `data-src` rather than `src` because the gif
-animates once through with no loop block, so the script sets `src` as he walks
-on and the frames play then, instead of to nobody while he is invisible at page
-load. His two bells are the altar's own bell art at half size, swinging on
-KoL's own `hbring` animation.
+other image on the page, never from the wiki, and is a placeholder: one `src` in
+`relay/holiday.ash`. It is a single still frame &mdash; no graphic control
+blocks, no loop block &mdash; so there is nothing to time its loading around.
+The bells come after him in the markup because he holds them in front of
+himself, which is what later siblings paint like; they swing on KoL's own
+`hbring` animation.
 
 One thing to know before adding bells to the choir: the tonic is found as the
 first bell with do to sol above it, which is sound only because KoL's tuning

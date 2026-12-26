@@ -67,22 +67,30 @@ void main() {
 			"inside the altar's own box, before its bells: KoL's zoom takes him with it");
 		// The class is in the stylesheet, naturally; what matters is that the div
 		// is not wearing it.
-		check(done.contains_text('<div id="hhringer"><span'), "and invisible until a tune needs him");
+		check(done.contains_text('<div id="hhringer"><img'), "and invisible until a tune needs him");
 		check(done.contains_text("#hhringer.hhhere { opacity: 1;"),
 			"which is the class hhtune.js adds to walk him on");
 		check(occurrences(done, 'class="hhbell') == 2, "he carries two bells, one a note");
 		check(done.index_of('class="hhbell hhlow"') < done.index_of('class="hhbell hhhigh"'),
 			"the lower on the left, so pitch runs one way across him and the altar");
-		check(done.contains_text('data-src="/images/otherimages/customavatars/666.gif"'),
+		check(done.contains_text('src="/images/otherimages/customavatars/666.gif"'),
 			"his picture is KoL's own, served from KoL");
-		// A leading space, because data-src="..." has src="..." inside it.
-		check(!done.contains_text(' src="/images/otherimages/customavatars/666.gif"'),
-			"and in data-src, so the gif's one run through plays as he walks on");
+		check(done.contains_text('width="204" height="340"'),
+			"drawn large enough that the bells reach his hands");
+		// He holds them in front of himself, which is what later siblings do.
+		check(done.index_of('class="hhfig"') < done.index_of('class="hhbell'),
+			"and the bells come after him, so they paint over him rather than behind");
 		check(!done.contains_text("wiki.kingdomofloathing.com"), "nothing is fetched from the wiki");
 		check(occurrences(done, "hellsbell1.png") == 3,
 			"his bells are the altar's own art: bell 1 on the altar, and his two");
-		check(done.contains_text("#hhringer { position: absolute; left: -92px;"),
+		check(done.contains_text("#hhringer { position: absolute; left: -212px;"),
 			"he stands outside the altar, to its left, below all seven bells in pitch");
+		check(done.contains_text("#hhringer .hhbell img { display: block; width: 34px; height: 77px;"),
+			"his bells are the altar's own size, not scaled down");
+		check(done.contains_text("#hhringer .hhbell { position: absolute; bottom: 32px; }"),
+			"and hang from his hands at 109, a bell's length below them");
+		check(done.contains_text("@media (max-width: 924px) { #hhringer { zoom: 0.6; } }"),
+			"a page too narrow for him shrinks him rather than cutting him off");
 
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");

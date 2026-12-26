@@ -137,9 +137,9 @@ string hhStyle() {
 		// his eyebrows. There is no better source: a KoL custom avatar is 60x100
 		// and that is all of it.
 		// Both pictures are 60x100 gifs with no alpha, so both take the same
-		// chain. transform-origin is at the feet, which is where a hop pivots.
+		// chain.
 		+ '.hhfigure .hhfig { position: absolute; left: 0; display: block;'
-		+ ' width: 204px; height: 340px; transform-origin: 50% 100%;'
+		+ ' width: 204px; height: 340px;'
 		+ ' filter: blur(0.9px) contrast(2.2) url(#hhcut); }'
 		// WHAT DIFFERS BETWEEN THEM IS WHERE THE FEET ARE, and nothing else.
 		// The ringer's ink stops at y=93 of 100, so 7% of his box is blank and
@@ -182,8 +182,17 @@ string hhStyle() {
 		+ '@keyframes hhhopb { 0% { transform: translateY(0) rotate(0deg); }'
 		+ ' 40% { transform: translateY(-18px) rotate(7deg); }'
 		+ ' 100% { transform: translateY(0) rotate(0deg); } }'
-		+ '.hhfigure .hhfig.hhhopa { animation: hhhopa 0.26s ease-out; }'
-		+ '.hhfigure .hhfig.hhhopb { animation: hhhopb 0.26s ease-out; }'
+		// WHAT MOVES IS NOT WHAT IS FILTERED, and that separation is the whole
+		// reason this wrapper exists. With the hop on the image itself, every
+		// frame of it re-ran that filter chain -- a blur, a contrast and an SVG
+		// colour matrix over a 204x340 box -- and the repaint that caused took
+		// the altar with it, which showed up as the altar flickering while the
+		// penguin danced. The image is filtered once and the wrapper slides the
+		// finished result around, which costs nothing per frame.
+		+ '#hhdancer .hhhopper { position: absolute; left: 0; top: 0;'
+		+ ' width: 204px; height: 340px; transform-origin: 50% 100%; }'
+		+ '#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }'
+		+ '#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }'
 		+ '</style>';
 }
 
@@ -314,8 +323,10 @@ string hhRinger(string page) {
 		+ '<span class="hhbell hhhigh">' + bell + '</span>'
 		+ '</div>'
 		+ '<div id="hhdancer" class="hhfigure hhdancer" data-tune="gambauncle">'
+		+ '<span class="hhhopper">'
 		+ '<img class="hhfig" width="204" height="340" alt="a little dancer"'
 		+ ' src="/images/otherimages/town/shoppeng.gif" />'
+		+ '</span>'
 		+ '</div>'
 		+ page.substring(at, page.length());
 }

@@ -114,9 +114,17 @@ void main() {
 		check(done.contains_text("#hhringer .hhfig { bottom: -24px; }")
 				&& done.contains_text("#hhdancer .hhfig { bottom: -7px; }"),
 			"each stands on the altar's base, by its own picture's feet");
-		check(done.contains_text(".hhfigure .hhfig.hhhopa { animation: hhhopa 0.26s ease-out; }")
-				&& done.contains_text(".hhfigure .hhfig.hhhopb { animation: hhhopb 0.26s ease-out; }"),
+		check(done.contains_text("#hhdancer .hhhopper.hhhopa { animation: hhhopa 0.26s ease-out; }")
+				&& done.contains_text("#hhdancer .hhhopper.hhhopb { animation: hhhopb 0.26s ease-out; }"),
 			"and hops two ways, so it reads as a dance and not a twitch");
+		// THE HOP IS NOT ON THE FILTERED ELEMENT. It was, and every frame re-ran
+		// a blur, a contrast and an SVG colour matrix over a 204x340 box, which
+		// repainted enough of the altar to make it flicker while he danced.
+		check(done.contains_text('<span class="hhhopper">'), "a wrapper to do the moving");
+		check(!done.contains_text(".hhfig.hhhop"),
+			"the picture itself never animates: filtering it once is the point");
+		check(done.index_of('class="hhhopper"') < done.index_of('alt="a little dancer"'),
+			"and it wraps the picture rather than sitting beside it");
 		// 100bpm, and the shortest note in this song is half a beat: 0.3s. A hop
 		// longer than that is still in the air when the next note lands.
 		check(done.contains_text("transform-origin: 50% 100%;"),

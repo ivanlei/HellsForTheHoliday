@@ -475,20 +475,25 @@
 		// first, then the reflow, then the other one goes on -- without the
 		// reflow the browser coalesces the removal and the addition and the
 		// animation never restarts.
+		//
+		// THE WRAPPER HOPS, NOT THE IMAGE. The image carries the filter chain
+		// that takes its white out, and animating the filtered element re-ran
+		// that whole chain every frame, which repainted enough of the altar to
+		// make it flicker. Moving the finished picture costs nothing.
 		function hop() {
 			if (!dancing) return;
-			var fig = dancing.querySelector('.hhfig');
-			if (!fig) return;
-			fig.classList.remove('hhhopa');
-			fig.classList.remove('hhhopb');
-			void fig.offsetWidth;
-			fig.classList.add((hops++ % 2) ? 'hhhopb' : 'hhhopa');
+			var el = dancing.querySelector('.hhhopper');
+			if (!el) return;
+			el.classList.remove('hhhopa');
+			el.classList.remove('hhhopb');
+			void el.offsetWidth;
+			el.classList.add((hops++ % 2) ? 'hhhopb' : 'hhhopa');
 		}
 
 		function danceEnd() {
 			if (!dancing) return;
-			var fig = dancing.querySelector('.hhfig');
-			if (fig) { fig.classList.remove('hhhopa'); fig.classList.remove('hhhopb'); }
+			var el = dancing.querySelector('.hhhopper');
+			if (el) { el.classList.remove('hhhopa'); el.classList.remove('hhhopb'); }
 			dancing.classList.remove('hhhere');
 			dancing = null;
 		}

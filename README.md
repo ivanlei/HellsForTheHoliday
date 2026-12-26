@@ -121,6 +121,16 @@ and then the other and reads as a dance rather than a twitch. At this song's
 100bpm the shortest note is half a beat, 0.3s, so the hop has to finish inside
 that: 0.26s leaves it a little room. It pivots at the feet.
 
+**What moves is not what is filtered**, and that separation is the only reason
+the `.hhhopper` wrapper exists. With the hop on the image itself, every frame of
+it re-ran the whole chain &mdash; a blur, a contrast and an SVG colour matrix
+over a 204&times;340 box &mdash; and the repaint that caused reached the altar,
+which showed as the altar flickering while the penguin danced. Filtered once,
+with the wrapper sliding the finished result around, a frame costs nothing.
+
+The general rule, since both figures carry that chain: **never animate an
+element that has `filter` on it.** Put a wrapper around it and animate that.
+
 ## Stop
 
 A tune is scheduled whole the moment you press play: every note on the audio

@@ -7,6 +7,12 @@
 
 string HH_TUNE_FILE = "hhtune.js";
 
+// KoL's own line about cenobites, and what goes in its place. The sentence is
+// matched whole rather than by the tags around it, so a page that does not
+// carry it is handed back untouched rather than cut at a guessed offset.
+string HH_KOL_LINE = "Adjust your Hell's Bell Choir to attract various corrupted cenobites and do other minor things.";
+string HH_GREETING = "Merry Crimbo Ya Dirty Adventurer!";
+
 // The settings. None begins with an underscore: they outlive rollover.
 string HH_ON = "hellsHolidayButtons";
 string HH_NOTES = "hellsHolidayNotes";
@@ -43,12 +49,18 @@ boolean hhSet(string what, string value) {
 string hhStyle() {
 	return '<style>'
 		+ '#hhtune { margin: 10px auto 14px; text-align: center; }'
+		// The settings sit above the buttons, and one button above the next:
+		// a block button with auto side margins is as wide as its own label and
+		// still centred under the altar.
+		+ '#hhtune .hhset { display: block; margin-bottom: 8px; }'
+		+ '#hhtune .hhopt { font-size: 0.9em; }'
+		+ '#hhtune .hhopt + .hhopt { margin-left: 14px; }'
 		// KoL's own buttons on this page are grey; these are ours.
-		+ '#hhtune .hhplay { font: inherit; padding: 3px 12px; border: 1px solid #7a2222;'
-		+ ' border-radius: 5px; background: #a02626; color: #fff; cursor: pointer; }'
+		+ '#hhtune .hhplay { display: block; margin: 0 auto 6px; font: inherit;'
+		+ ' padding: 3px 12px; border: 1px solid #7a2222; border-radius: 5px;'
+		+ ' background: #a02626; color: #fff; cursor: pointer; }'
+		+ '#hhtune .hhplay:last-child { margin-bottom: 0; }'
 		+ '#hhtune .hhplay:disabled { opacity: 0.55; cursor: default; }'
-		+ '#hhtune .hhplay + .hhplay { margin-left: 8px; }'
-		+ '#hhtune .hhopt { margin-left: 14px; font-size: 0.9em; }'
 		// KoL animates .hbbell.up.ring, so a resting bell handed its own ring
 		// class does not move at all. This is the same animation with no raised
 		// bell required, which is what a bell that rings only for a note wants.
@@ -82,24 +94,33 @@ string hhBlock() {
 	buffer out;
 	out.append(hhStyle());
 	out.append('<p id="hhtune" hidden data-notes="' + notes + '" data-motion="' + motion + '">');
+	if (hhFlag(HH_SHOW_NOTES) || hhFlag(HH_SHOW_MOTION)) {
+		out.append('<span class="hhset">');
+		if (hhFlag(HH_SHOW_NOTES)) {
+			out.append(hhOption("notes", "notes", notes, "short", "full"));
+		}
+		if (hhFlag(HH_SHOW_MOTION)) {
+			out.append(hhOption("motion", "bells", motion, "swing", "lift"));
+		}
+		out.append('</span>');
+	}
 	out.append(hhButton("jingle", "Jingle Bells"));
 	out.append(hhButton("dreidel", "Dreidel, Dreidel, Dreidel"));
-	if (hhFlag(HH_SHOW_NOTES)) {
-		out.append(hhOption("notes", "notes", notes, "short", "full"));
-	}
-	if (hhFlag(HH_SHOW_MOTION)) {
-		out.append(hhOption("motion", "bells", motion, "swing", "lift"));
-	}
 	out.append('</p>');
 	out.append('<script defer src="/' + HH_TUNE_FILE + '?v=' + file_to_buffer(HH_TUNE_FILE).length() + '"></script>');
 	return out.to_string();
 }
 
-// The row goes below KoL's own buttons: after the centred section that ends
-// with the sound link. A page with no bells on it is handed back untouched,
-// since there is nothing on it to ring.
+// The greeting goes in, and the buttons go below KoL's own: after the centred
+// section that ends with the sound link. A page with no bells on it is handed
+// back untouched, since there is nothing on it to ring or to greet.
+//
+// The greeting does not depend on the buttons. Turning them off leaves the
+// page saying Merry Crimbo with nothing to press, which is the point of having
+// them as separate things.
 string hhDecorate(string page) {
 	if (!page.contains_text('id="hbvalue"')) return page;
+	page = page.replace_string(HH_KOL_LINE, HH_GREETING).to_string();
 	string block = hhBlock();
 	if (block == "") return page;
 	int sound = page.index_of('id="hbsound"');

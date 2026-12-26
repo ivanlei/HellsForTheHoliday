@@ -44,6 +44,9 @@ void main() {
 		set_property(HH_SHOW_MOTION, "");
 		string done = page.hhDecorate();
 		check(done.length() > page.length(), "the page grew");
+		check(done.contains_text("Merry Crimbo Ya Dirty Adventurer!"), "the greeting is in");
+		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
+		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
 			"a button for Jingle Bells, naming its tune and not a submit");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="dreidel">Play Dreidel, Dreidel, Dreidel</button>'),
@@ -52,6 +55,12 @@ void main() {
 		check(done.contains_text('<p id="hhtune" hidden data-notes="short" data-motion="swing">'),
 			"the row is hidden until the script can play, and carries both settings");
 		check(occurrences(done, 'class="hhopt"') == 2, "both settings are drawn");
+		check(done.index_of('class="hhset"') < done.index_of('class="hhplay"'),
+			"the settings sit above the buttons");
+		check(done.index_of('data-tune="jingle"') < done.index_of('data-tune="dreidel"'),
+			"and one button above the next, in the order the tunes are written");
+		check(done.contains_text("#hhtune .hhplay { display: block;"),
+			"which is what stacks them");
 		check(done.contains_text('data-what="notes" data-one="short" data-two="full"'),
 			"the notes setting says what it swaps between");
 		check(done.contains_text('data-what="motion" data-one="swing" data-two="lift"'),
@@ -102,7 +111,8 @@ void main() {
 			check(!done.contains_text("Play Jingle Bells"), "and nothing is left saying so");
 			check(!done.contains_text("Dreidel"), "neither of them");
 			check(!done.contains_text(HH_TUNE_FILE), "and then nothing loads the script");
-			check(done == page, "a page nothing is added to is the page itself");
+			check(done.contains_text("Merry Crimbo Ya Dirty Adventurer!"),
+				"but the greeting stays: it does not depend on the buttons");
 		}
 
 		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight

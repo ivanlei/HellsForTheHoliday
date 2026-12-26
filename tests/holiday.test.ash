@@ -50,6 +50,14 @@ void main() {
 			"but the hidden input it shared a form with stays: KoL writes to it unguarded");
 		check(done.contains_text("Silence the Bells"), "and Silence the Bells is left alone");
 		check(occurrences(done, 'class="hbbell"') == 7, "all seven bells are still buttons");
+		check(done.contains_text('<div id="hhlyric"><div id="hhwords"></div></div>'),
+			"the lyric window is there, and empty until a tune plays");
+		check(done.index_of('id="hb"') < done.index_of('id="hhlyric"'),
+			"below the altar");
+		check(done.index_of('id="hhlyric"') < done.index_of('id="hbvalue"'),
+			"and above KoL's forms, so it sits right under it");
+		check(done.index_of('id="hhlyric"') < done.index_of('id="hhtune"'),
+			"with the buttons below it");
 		check(!done.contains_text("corrupted cenobites"), "and KoL's own line is out");
 		check(occurrences(done, "Merry Crimbo Ya Dirty Adventurer!") == 1, "once, not twice");
 		check(done.contains_text('<button type="button" class="hhplay" data-tune="jingle">Play Jingle Bells</button>'),
@@ -118,6 +126,8 @@ void main() {
 				"but the greeting stays: it does not depend on the buttons");
 			check(!done.contains_text('id="hbsave"'),
 				"and Lock in stays gone, for the same reason");
+			check(!done.contains_text('id="hhlyric"'),
+				"but the lyric window goes with the buttons: nothing would fill it");
 		}
 
 		// WHAT THE BROWSER MAY WRITE. The endpoint hands its two fields straight

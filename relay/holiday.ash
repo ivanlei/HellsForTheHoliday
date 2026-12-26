@@ -52,6 +52,15 @@ string hhStyle() {
 		// The settings sit above the buttons, and one button above the next:
 		// a block button with auto side margins is as wide as its own label and
 		// still centred under the altar.
+		// The lyric window is as wide as the altar, so its middle is the altar's
+		// middle. hhtune.js sets the width from the altar's rendered size, since
+		// KoL zooms the whole thing on a narrow page; this is the width before
+		// a tune has played. The height is kept whether or not there are words
+		// in it, so the page does not jump when a tune starts.
+		+ '#hhlyric { width: 500px; margin: 2px auto 0; overflow: hidden;'
+		+ ' height: 1.5em; line-height: 1.5em; }'
+		+ '#hhwords { display: inline-block; white-space: nowrap; color: #000; }'
+		+ '#hhwords .hhnow { color: #cc0000; }'
 		+ '#hhtune .hhset { display: block; margin-bottom: 8px; }'
 		+ '#hhtune .hhopt { font-size: 0.9em; }'
 		+ '#hhtune .hhopt + .hhopt { margin-left: 14px; }'
@@ -111,6 +120,19 @@ string hhBlock() {
 	return out.to_string();
 }
 
+// The lyric window goes directly under the altar: immediately before the first
+// of KoL's forms, which is what follows the bells. It is left empty here and
+// filled by hhtune.js when a tune plays.
+string hhLyricWindow(string page) {
+	if (!hhFlag(HH_ON)) return page;
+	int hb = page.index_of('id="hb"');
+	if (hb < 0) return page;
+	int at = page.index_of('<form method="post" action="choice.php">', hb);
+	if (at < 0) return page;
+	return page.substring(0, at) + '<div id="hhlyric"><div id="hhwords"></div></div>'
+		+ page.substring(at, page.length());
+}
+
 // KoL's own "Lock in ..." button comes off the page. A tune lowers the bells
 // while it plays, which moves the value that button would submit, and it sits
 // directly above the buttons you are about to press.
@@ -139,6 +161,7 @@ string hhDecorate(string page) {
 	if (!page.contains_text('id="hbvalue"')) return page;
 	page = page.replace_string(HH_KOL_LINE, HH_GREETING).to_string();
 	page = page.hhDropLockIn();
+	page = page.hhLyricWindow();
 	string block = hhBlock();
 	if (block == "") return page;
 	int sound = page.index_of('id="hbsound"');

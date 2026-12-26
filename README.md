@@ -76,6 +76,47 @@ it sounds like the choir and follows the eighteen altar knobs. It mixes above
 the choir's own chord, which goes on chiming underneath. KoL's mute silences it,
 and the bells still move.
 
+## The lyrics, and how to change them
+
+The words scroll under the altar while a tune plays, black, with the word being
+sung in red and sitting over the middle of the altar. The window is empty the
+rest of the time, and keeps its height so the page does not jump when a tune
+starts.
+
+Each tune in `relay/hhtune.js` carries its words as one string:
+
+```js
+lyrics: 'Jin-gle bells, jin-gle bells, jin-gle all the way! '
+    + 'Oh what fun it is to ride in a one-horse o-pen sleigh, hey! '
+```
+
+**One syllable per note, in the order the notes are played.** A rest takes
+none. Spaces separate words and a hyphen joins the syllables inside one, so
+`jin-gle` is a single word sung over two notes: it scrolls as "jingle" and is
+red for both of them. Punctuation rides along with its word and is drawn.
+
+So rewriting a line means keeping the count: Jingle Bells is 51 notes and the
+dreidel song 52. You do not have to count them by hand -- `tests/hhtune.test.js`
+checks every tune and says which one is off and by how much:
+
+```
+FAIL jingle: a syllable for every note and no note spare
+  got  50
+  want 51
+```
+
+`.github/check.py` runs that test, so a miscounted rewrite is caught before it
+ever reaches the altar. Nothing in the tests says *which* words are there, so a
+spoofed line needs no test edit -- only an honest syllable count. A line whose
+count does not fit is not drawn at all, rather than drawn drifting further out
+of time with every word.
+
+How it moves: the strip of words is what slides, not the words. Each word gets
+one transform, written as a CSS transition whose delay is the time the word
+sits still under the middle and whose duration is the glide that lands the next
+word there exactly as it is sung. `HOLD` at the top of the file is the split
+between the two. There is no frame loop.
+
 ## The two settings, and the five preferences
 
 Beside the buttons are two settings, each a word you click to swap:
